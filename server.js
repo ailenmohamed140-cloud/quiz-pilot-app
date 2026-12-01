@@ -1,0 +1,69 @@
+// Quiz pilot server: zero dependencies. Run: TEACHER_KEY=xxxx node server.js
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const PORT=process.env.PORT||8080, DB=process.env.DB_FILE||path.join(__dirname,'data.json');
+const PUB=__dirname;
+const STATIC=new Set(['index.html','teacher.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']);
+let content=null; // quiz content (questions + answers) is loaded from private Redis, never stored in the public repo
+// Storage: Upstash Redis REST when UPSTASH_REDIS_REST_URL/TOKEN are set (survives Render free spin-down), else a local file.
+const RU=process.env.UPSTASH_REDIS_REST_URL,RT=process.env.UPSTASH_REDIS_REST_TOKEN,PFX=process.env.QP_PREFIX||'quizpilot',KEY=PFX+':db',CKEY=PFX+':content';
+let db={students:{}};
+async function redis(cmd){const r=await fetch(RU,{method:'POST',headers:{Authorization:'Bearer '+RT,'Content-Type':'application/json'},body:JSON.stringify(cmd)});if(!r.ok)throw new Error('redis '+r.status);return (await r.json()).result;}
+let saving=false,dirty=false;
+function save(){
+  if(!RU){fs.writeFileSync(DB,JSON.stringify(db,null,1));return;}
+  dirty=true;if(saving)return;saving=true;
+  (async()=>{while(dirty){dirty=false;for(let t=0;t<3;t++){try{await redis(['SET',KEY,JSON.stringify(db)]);break;}catch(e){console.error('save fail',e.message);await new Promise(r=>setTimeout(r,500));}}}saving=false;})();
+}
+async function init(){
+  if(RU){const v=await redis(['GET',KEY]);if(v)db=JSON.parse(v);const c=await redis(['GET',CKEY]);if(!c)throw new Error('no content in redis');content=JSON.parse(c);}
+  else{if(fs.existsSync(DB))db=JSON.parse(fs.readFileSync(DB,'utf8'));content=JSON.parse(fs.readFileSync(path.join(__dirname,'content.json'),'utf8'));}
+  if(!db.teacherKey)db.teacherKey=process.env.TEACHER_KEY||crypto.randomBytes(5).toString('hex');
+  // an explicitly set TEACHER_KEY always wins, so it can be rotated from the host dashboard
+  if(process.env.TEACHER_KEY)db.teacherKey=process.env.TEACHER_KEY;
+  save();
+}
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.webmanifest':'application/manifest+json','.css':'text/css'};
+const send=(res,code,obj)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(obj));};
+const body=req=>new Promise(r=>{let b='';req.on('data',c=>{b+=c;if(b.length>1e5)req.destroy();});req.on('end',()=>{try{r(JSON.parse(b||'{}'))}catch{r({})}});});
+const norm=c=>String(c||'').replace(/[^0-9A-Za-z]/g,'').toUpperCase();
+function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';for(;;){let c='';for(let i=0;i<6;i++)c+=A[crypto.randomInt(A.length)];if(!db.students[c])return c;}}
+// Student auth: code must exist and device must match the first device it was used on.
+function auth(b){
+  const c=norm(b.code),s=db.students[c],dev=String(b.device||'');
+  if(!s)return {err:'bad_code'};
+  if(!dev||dev.length<8)return {err:'bad_device'};
+  if(!s.device){s.device=dev;s.boundAt=new Date().toISOString();}
+  else if(s.device!==dev)return {err:'other_device'};
+  s.lastSeen=new Date().toISOString();
+  return {c,s};
+}
+const isTeacher=(req,u)=>{const k=req.headers['x-teacher-key']||u.searchParams.get('key');return k&&k===db.teacherKey;};
+async function handler(req,res){
+  const u=new URL(req.url,'http://x');const p=u.pathname;
+  try{
+  if(p.startsWith('/api/')){
+    if(p==='/api/login'&&req.method==='POST'){const a=auth(await body(req));if(a.err){return send(res,403,{error:a.err});}save();return send(res,200,{name:a.s.name,results:a.s.results||{}});}
+    if(p==='/api/content'&&req.method==='POST'){const a=auth(await body(req));if(a.err)return send(res,403,{error:a.err});return send(res,200,content);}
+    if(p==='/api/result'&&req.method==='POST'){const b=await body(req);const a=auth(b);if(a.err)return send(res,403,{error:a.err});
+      const qz=content.quizzes.find(q=>q.id===b.quiz);if(!qz||!Array.isArray(b.answers))return send(res,400,{error:'bad'});
+      // score is computed on the server from the answers, not trusted from the client
+      let score=0;qz.questions.forEach((q,i)=>{if(b.answers[i]===q.answer)score++;});
+      a.s.results=a.s.results||{};const r=a.s.results[b.quiz]||{attempts:0,best:0};
+      r.attempts++;r.last=score;r.best=Math.max(r.best,score);r.total=qz.questions.length;r.at=new Date().toISOString();a.s.results[b.quiz]=r;save();
+      return send(res,200,{score,total:r.total,results:a.s.results});}
+    // teacher
+    if(p.startsWith('/api/teacher/')){
+      if(!isTeacher(req,u))return send(res,401,{error:'key'});
+      if(p==='/api/teacher/list')return send(res,200,{quizzes:content.quizzes.map(q=>({id:q.id,title:q.title,total:q.questions.length})),students:Object.entries(db.students).map(([code,s])=>({code,name:s.name,bound:!!s.device,lastSeen:s.lastSeen||null,results:s.results||{}}))});
+      if(p==='/api/teacher/add'&&req.method==='POST'){const b=await body(req);const n=String(b.name||'').trim().slice(0,60);if(!n)return send(res,400,{error:'name'});const c=newCode();db.students[c]={name:n,created:new Date().toISOString(),results:{}};save();return send(res,200,{code:c,name:n});}
+      if(p==='/api/teacher/reset'&&req.method==='POST'){const b=await body(req);const s=db.students[norm(b.code)];if(!s)return send(res,404,{error:'none'});delete s.device;delete s.boundAt;save();return send(res,200,{ok:true});}
+      if(p==='/api/teacher/delete'&&req.method==='POST'){const b=await body(req);delete db.students[norm(b.code)];save();return send(res,200,{ok:true});}
+    }
+    return send(res,404,{error:'nf'});
+  }
+  let f=p==='/'?'/index.html':p;f=path.normalize(f).replace(/^(\.\.[\/\\])+/,'');
+  const fp=path.join(PUB,f);if(!STATIC.has(path.basename(fp))||path.dirname(fp)!==PUB||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){res.writeHead(404);return res.end('not found');}
+  res.writeHead(200,{'Content-Type':mime[path.extname(fp)]||'application/octet-stream','Cache-Control':'no-cache'});fs.createReadStream(fp).pipe(res);
+  }catch(e){send(res,500,{error:'server'});}
+}
+init().then(()=>http.createServer(handler).listen(PORT,()=>console.log('up',PORT,RU?'(redis)':'(file)')));

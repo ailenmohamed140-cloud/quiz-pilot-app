@@ -1,0 +1,16 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة المدرس</title>
+<style>body{font-family:-apple-system,Tahoma,Arial;margin:0;background:#f1f5f9;padding:12px}.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;max-width:760px;margin-inline:auto}input{font-size:16px;padding:10px;border:2px solid #cbd5e1;border-radius:8px;width:100%}button{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:#1e3a8a;color:#fff;margin-top:6px}button.s{background:#e2e8f0;color:#111}table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px;border-bottom:1px solid #e2e8f0;text-align:center}.code{direction:ltr;font-family:monospace;font-weight:700;letter-spacing:2px}</style></head><body>
+<div class="card" id="k"><b>لوحة المدرس</b><input id="key" placeholder="مفتاح المدرس" type="password"><button id="ok">دخول</button></div>
+<div id="p" style="display:none"><div class="card"><b>إضافة طالب</b><input id="nm" placeholder="اسم الطالب"><button id="add">إنشاء كود</button><div id="nc" class="code" style="margin-top:8px"></div></div><div class="card" style="overflow:auto"><b>الطلبة والنتائج</b><div id="t"></div><button class="s" id="rf">تحديث</button></div></div>
+<script>
+let key=sessionStorage.k||'';const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function T(p,b){const r=await fetch('/api/teacher/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json','x-teacher-key':key},body:b?JSON.stringify(b):undefined});if(!r.ok)throw 0;return r.json()}
+async function load(){try{const d=await T('list');$('#k').style.display='none';$('#p').style.display='block';sessionStorage.k=key;
+$('#t').innerHTML='<table><tr><th>الطالب</th><th>الكود</th><th>الموبايل</th>'+d.quizzes.map(q=>'<th>'+esc(q.title)+'</th>').join('')+'<th></th></tr>'+d.students.map(s=>'<tr><td>'+esc(s.name)+'</td><td class="code">'+s.code+'</td><td>'+(s.bound?'متفعل':'لسه')+'</td>'+d.quizzes.map(q=>{const r=s.results[q.id];return '<td>'+(r?r.best+'/'+r.total+' ('+r.attempts+' مرة)':'-')+'</td>'}).join('')+'<td><button class="s" onclick="rs(\''+s.code+'\')">فك الموبايل</button><button class="s" onclick="dl(\''+s.code+'\')">حذف</button></td></tr>').join('')+'</table>'}catch(e){sessionStorage.removeItem('k');alert('المفتاح غلط')}}
+window.rs=async c=>{if(confirm('فك ربط الكود بالموبايل؟')){await T('reset',{code:c});load()}};
+window.dl=async c=>{if(confirm('حذف الطالب؟')){await T('delete',{code:c});load()}};
+$('#ok').onclick=()=>{key=$('#key').value.trim();load()};$('#rf').onclick=load;
+$('#add').onclick=async()=>{const n=$('#nm').value.trim();if(!n)return;const r=await T('add',{name:n});$('#nc').textContent=r.name+' : '+r.code;$('#nm').value='';load()};
+if(key)load();
+</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كويز مستر محمد"><meta name="theme-color" content="#1e3a8a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>كويز مستر محمد رضا</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:#1e3a8a;color:#fff;padding:16px;text-align:center;font-weight:700;font-size:18px}
+main{max-width:560px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+input{width:100%;font-size:20px;padding:12px;border:2px solid #cbd5e1;border-radius:10px;text-align:center;letter-spacing:3px;direction:ltr}
+button{font:inherit;font-size:17px;border:0;border-radius:10px;padding:13px 16px;background:#1e3a8a;color:#fff;width:100%;margin-top:10px}
+button.sec{background:#e2e8f0;color:#0f172a}
+.opt{display:block;width:100%;text-align:center;background:#fff;color:#0f172a;border:2px solid #cbd5e1;margin-top:8px;font-size:20px;direction:ltr}
+.opt.ok{background:#dcfce7;border-color:#16a34a}.opt.no{background:#fee2e2;border-color:#dc2626}
+.q{font-size:20px;line-height:1.7;font-weight:600}
+.math{margin:0 3px;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.sol{background:#eff6ff;border-radius:10px;padding:12px;margin-top:12px;line-height:1.9}
+.sol .st{display:block;margin:2px 0}
+.bar{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-bottom:10px}.bar>i{display:block;height:100%;background:#1e3a8a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.score{font-weight:700;color:#1e3a8a}.err{color:#b91c1c;margin-top:8px;text-align:center}
+.big{font-size:44px;text-align:center;font-weight:800;color:#1e3a8a}
+</style></head><body>
+<header>كويز مستر محمد رضا<br><small id="sub" style="font-weight:400">تالتة إعدادي - رياضيات</small></header>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const dev=(()=>{let d=localStorage.qz_dev;if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.qz_dev=d}return d})();
+let code=localStorage.qz_code||'',me=null,content=null,results={};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// markup: a^b or a^(b) -> superscript ; wrapped LTR
+function M(s){s=esc(s).replace(/\^\(([^)]*)\)/g,'<sup>$1</sup>').replace(/\^(-?\d+|[a-z])/g,'<sup>$1</sup>').replace(/(\d+)\/(\d+)/g,'$1⁄$2').replace(/×/g,'×');
+ return s.replace(/([A-Za-z0-9<>\/ ()=+\-−×÷.⁄,]+)/g,m=>/[0-9A-Za-z]/.test(m)?'<span class="math">'+m+'</span>':m);}
+async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code,device:dev},b||{}))});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'err';return j}
+const msg={bad_code:'الكود غلط، راجعه مع المستر',other_device:'الكود ده متفعل على موبايل تاني. كلم المستر عشان يفتحه على موبايلك',bad_device:'حصلت مشكلة في الجهاز',err:'حصلت مشكلة، جرب تاني'};
+function login(e){app.innerHTML=`<div class="card"><div class="q" style="text-align:center">اكتب الكود الخاص بيك</div><input id="c" maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="XXXXXX"><button id="go">دخول</button><div class="err" id="e">${e?msg[e]||msg.err:''}</div></div>`;
+ $('#go').onclick=async()=>{code=$('#c').value.replace(/[^0-9A-Za-z]/g,'').toUpperCase();if(!code)return;try{const r=await api('login');localStorage.qz_code=code;me=r.name;results=r.results;content=await api('content');home()}catch(x){code='';login(x)}}}
+function home(){const qs=content.quizzes;app.innerHTML=`<div class="card"><div class="row"><b>أهلا يا ${esc(me)}</b></div><div style="color:#475569;margin-top:4px">${esc(content.unit)}</div></div>`+qs.map(q=>{const r=results[q.id];return `<div class="card"><div class="row"><b>${esc(q.title)}</b><span class="score">${r?`أعلى درجة ${r.best}/${r.total}`:'لسه'}</span></div><button data-id="${q.id}">${r?'حل تاني':'ابدأ'}</button></div>`}).join('');
+ app.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>start(b.dataset.id))}
+function start(id){const q=content.quizzes.find(x=>x.id===id);let i=0,ans=[],locked=false;
+ function show(){locked=false;const Q=q.questions[i];app.innerHTML=`<div class="card"><div class="row"><span>${esc(q.title)}</span><span>${i+1}/${q.questions.length}</span></div><div class="bar"><i style="width:${i/q.questions.length*100}%"></i></div><div class="q">${M(Q.q)}</div>${Q.options.map((o,k)=>`<button class="opt" data-k="${k}">${M(o)}</button>`).join('')}<div id="fb"></div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k))}
+ function pick(k){if(locked)return;locked=true;const Q=q.questions[i];ans[i]=k;
+  app.querySelectorAll('.opt').forEach((b,j)=>{if(j===Q.answer)b.classList.add('ok');else if(j===k)b.classList.add('no')});
+  $('#fb').innerHTML=`<div class="sol"><b>${k===Q.answer?'✅ إجابة صحيحة':'❌ إجابة غلط'}</b><br><b>الحل:</b>${Q.steps.map((s,n)=>`<span class="st">${n+1}) ${M(s)}</span>`).join('')}<b>الإجابة الصحيحة:</b> ${M(Q.options[Q.answer])}</div><button id="nx">${i+1<q.questions.length?'السؤال التالي':'شوف النتيجة'}</button>`;
+  $('#nx').onclick=()=>{i++;i<q.questions.length?show():finish()};$('#nx').scrollIntoView({block:'center'})}
+ async function finish(){app.innerHTML='<div class="card"><div class="q" style="text-align:center">بنحسب النتيجة...</div></div>';
+  try{const r=await api('result',{quiz:id,answers:ans});results=r.results;app.innerHTML=`<div class="card"><div class="big">${r.score}/${r.total}</div><div style="text-align:center" class="q">${r.score===r.total?'ممتاز! 🌟':r.score>=r.total*0.7?'كويس جدا 👍':'راجع الحلول وحاول تاني 💪'}</div><button id="h">الرجوع للقائمة</button></div>`;$('#h').onclick=home}catch(x){app.innerHTML=`<div class="card"><div class="err">${msg[x]||msg.err}</div><button id="h">رجوع</button></div>`;$('#h').onclick=home}}
+ show()}
+(async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+ if(code){try{const r=await api('login');me=r.name;results=r.results;content=await api('content');return home()}catch(x){if(x==='bad_code'||x==='other_device'){localStorage.removeItem('qz_code');return login(x)}return app.innerHTML=`<div class="card"><div class="err">${msg.err}<br>لازم تكون متصل بالإنترنت</div><button onclick="location.reload()">جرب تاني</button></div>`}}login()})();
+</script></body></html>
