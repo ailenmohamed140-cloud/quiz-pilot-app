@@ -1,43 +1,104 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة المدرس</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a"><title>لوحة المدرس - إشرحلي رياضة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{font-family:-apple-system,Tahoma,Arial;margin:0;background:#f1f5f9;padding:12px}
-.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;max-width:860px;margin-inline:auto}
-input,select{font-size:16px;padding:10px;border:2px solid #cbd5e1;border-radius:8px;width:100%;background:#fff}
-button{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:#1e3a8a;color:#fff;margin-top:6px}
-button.s{background:#e2e8f0;color:#111;padding:6px 10px;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;white-space:nowrap}
-.code{direction:ltr;font-family:monospace;font-weight:700;letter-spacing:2px}
-.g{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.g>*{flex:1;min-width:140px}
-.g>button{flex:0 0 auto}
-.det{background:#f8fafc;font-size:14px;text-align:right;white-space:normal}
-.det div{padding:2px 4px;border-bottom:1px dashed #e2e8f0}
-h3{font-size:16px;margin:4px 0 10px;color:#1e3a8a}
+:root{--ink:#0f172a;--muted:#64748b;--brand:#1e3a8a;--brand2:#4338ca;--acc:#f59e0b;--ok:#15803d;--line:#e6eaf2;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Cairo",-apple-system,Tahoma,Arial,sans-serif;background:#f4f6fb;color:var(--ink);min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 24px);font-variant-numeric:lining-nums}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 420px at 100% -10%,#dfe6ff 0%,transparent 60%),radial-gradient(700px 380px at 0% 2%,#e2f1fe 0%,transparent 55%),#f4f6fb}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#1e3a8a 0%,#3730a3 48%,#5b21b6 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 16px) 18px 52px;border-radius:0 0 28px 28px;box-shadow:0 16px 34px rgba(30,58,138,.24)}
+.hero .orb{position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 68%);top:-110px;left:-60px;animation:float 10s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.brand{display:flex;align-items:center;gap:11px;position:relative}
+.mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,#fbbf24,#f59e0b);color:#4a2500;font-weight:800;font-size:22px;box-shadow:0 8px 18px rgba(245,158,11,.34);direction:ltr}
+.bname{font-weight:800;font-size:18px;line-height:1.2}.bsub{font-size:12.5px;opacity:.82;font-weight:600;margin-top:2px}
+main{max-width:960px;margin:-26px auto 0;padding:0 14px;position:relative}
+.card{background:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid rgba(15,23,42,.05);box-shadow:0 10px 26px rgba(15,23,42,.07);animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h3{font-size:15.5px;margin:0 0 12px;font-weight:800;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+input,select{font:inherit;font-size:15px;padding:12px;border:1.5px solid #dbe2ee;border-radius:12px;width:100%;background:#f8fafc;color:var(--ink);transition:border-color .18s,box-shadow .18s,background .18s}
+input:focus,select:focus{outline:0;border-color:var(--brand2);background:#fff;box-shadow:0 0 0 4px rgba(67,56,202,.12)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,#1e3a8a,#4338ca);color:#fff;cursor:pointer;box-shadow:0 8px 18px rgba(30,58,138,.2);transition:transform .12s,filter .2s}
+button:hover{filter:brightness(1.06)}button:active{transform:scale(.975)}
+button.s{background:#eef2f9;color:#334155;box-shadow:none;border:1px solid var(--line);padding:8px 11px;font-size:13px;border-radius:10px;font-weight:700}
+button.s:hover{background:#e5ebf6}
+button.s.danger{color:#b91c1c;border-color:#f3d5d5;background:#fdf1f1}
+.g{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.g>*{flex:1 1 150px;min-width:0}
+.g>button{flex:0 0 auto;white-space:nowrap}
+#nm{flex:1 1 100%}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{flex:1;min-width:110px;background:#fff;border-radius:16px;padding:13px 14px;border:1px solid rgba(15,23,42,.05);box-shadow:0 10px 24px rgba(15,23,42,.06);animation:fadeUp .5s both}
+.stat .n{font-size:22px;font-weight:800;color:var(--brand);line-height:1.1;direction:ltr;text-align:right}
+.stat .l{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.stu{background:#fff;border-radius:var(--r);padding:15px;border:1px solid rgba(15,23,42,.06);box-shadow:0 10px 26px rgba(15,23,42,.07);animation:fadeUp .45s both}
+.srow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(140deg,#4338ca,#7c3aed);flex:0 0 auto;font-size:15px}
+.nm{font-weight:800;font-size:15.5px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code{direction:ltr;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:2.5px;background:#eef2f9;color:#1e293b;border-radius:10px;padding:6px 10px;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.code b{cursor:pointer;color:var(--brand2);font-weight:800;font-size:12px;letter-spacing:0;font-family:"Cairo",Tahoma,sans-serif;opacity:.85}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 9px}
+.tag{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#eef2f9;color:#475569}
+.tag.on{background:#e7f8ee;color:var(--ok)}.tag.off{background:#fff7e6;color:#a16207}
+.prog{height:7px;border-radius:99px;background:#e9eef7;overflow:hidden;margin:2px 0 11px}
+.prog>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4338ca,#7c3aed);transition:width .6s cubic-bezier(.2,.7,.3,1)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center}
+.acts>select{grid-column:1/-1;min-width:0}
+.acts>button{white-space:nowrap}
+.det{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;font-size:13px;color:#334155}
+.det.show{display:block;animation:fadeUp .3s both}
+.det div{display:flex;justify-content:space-between;gap:8px;padding:4px 2px;border-bottom:1px dotted #eef1f7}
+.det div:last-child{border:0}
+.det .sc{font-weight:800;color:var(--brand);direction:ltr;white-space:nowrap}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:18px}
+#k{max-width:420px;margin:0 auto;text-align:center}
+#k .lmark{width:64px;height:64px;margin:4px auto 12px;border-radius:20px;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;background:linear-gradient(140deg,#4338ca,#1e3a8a);box-shadow:0 14px 28px rgba(67,56,202,.3);direction:ltr}
+.newcode{margin-top:12px;padding:12px;border-radius:14px;background:#eafaf0;border:1px solid #c8ecd7;font-weight:800;color:var(--ok);text-align:center;display:none}
+.newcode.show{display:block;animation:fadeUp .35s both}
+.newcode .code{background:#fff;color:#0f172a;margin-top:8px}
 </style></head><body>
-<div class="card" id="k"><b>لوحة المدرس</b><input id="key" placeholder="مفتاح المدرس" type="password"><button id="ok">دخول</button></div>
+<header class="hero"><span class="orb"></span>
+ <div class="brand"><div class="mark">∑</div><div><div class="bname">إشرحلي رياضة</div><div class="bsub">لوحة المدرس - م/ محمد رضا</div></div></div>
+</header>
+<main>
+<div class="card" id="k"><div class="lmark">∑</div><h3 style="justify-content:center">لوحة المدرس</h3><input id="key" placeholder="مفتاح المدرس" type="password"><button id="ok" style="width:100%;margin-top:10px">دخول</button></div>
 <div id="p" style="display:none">
- <div class="card"><h3>إضافة طالب</h3><div class="g"><input id="nm" placeholder="اسم الطالب"><select id="gr"></select><button id="add">إنشاء كود</button></div><div id="nc" class="code" style="margin-top:8px"></div></div>
- <div class="card" style="overflow:auto"><h3>الطلبة والنتائج</h3><div id="t"></div><button class="s" id="rf">تحديث</button></div>
+ <div class="stats" id="stats"></div>
+ <div class="card"><h3>إضافة طالب</h3><div class="g"><input id="nm" placeholder="اسم الطالب"><select id="gr"></select><button id="add">إنشاء كود</button></div><div class="newcode" id="nc"></div></div>
+ <div class="card"><h3>الطلبة والنتائج</h3><div class="g" style="margin-bottom:12px"><input id="q" placeholder="دور على طالب بالاسم أو الكود"><button class="s" id="rf" style="flex:0 0 auto">تحديث</button></div><div id="t"></div></div>
 </div>
+</main>
 <script>
-let key=sessionStorage.k||'',G=[];const $=s=>document.querySelector(s);
+let key=sessionStorage.k||'',G=[],D=null;const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 async function T(p,b){const r=await fetch('/api/teacher/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json','x-teacher-key':key},body:b?JSON.stringify(b):undefined});if(!r.ok)throw 0;return r.json()}
 function quizList(gid){const g=G.find(x=>x.id===gid);const out=[];if(g)for(const u of g.units)for(const q of u.quizzes)out.push(q);return out}
-async function load(){try{const d=await T('list');G=d.grades;$('#k').style.display='none';$('#p').style.display='block';sessionStorage.k=key;
+function stats(d){const tot=d.students.length,act=d.students.filter(s=>s.bound).length;
+ const done=d.students.reduce((a,s)=>a+quizList(s.grade).filter(q=>s.results[q.id]).length,0);
+ return `<div class="stat"><div class="n">${tot}</div><div class="l">إجمالي الطلبة</div></div><div class="stat"><div class="n">${act}</div><div class="l">أكواد اتفعلت</div></div><div class="stat"><div class="n">${done}</div><div class="l">اختبارات اتحلت</div></div>`}
+async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.display='none';$('#p').style.display='block';sessionStorage.k=key;
  if(!$('#gr').options.length)$('#gr').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
- $('#t').innerHTML='<table><tr><th>الطالب</th><th>الكود</th><th>الصف</th><th>الموبايل</th><th>التقدم</th><th>آخر دخول</th><th></th></tr>'+d.students.map(s=>{
-   const qs=quizList(s.grade);const done=qs.filter(q=>s.results[q.id]).length;
+ $('#stats').innerHTML=stats(d);
+ if(!d.students.length){$('#t').innerHTML='<div class="empty">لسه مفيش طلبة. اكتب اسم الطالب فوق واعمل له كود.</div>';return}
+ $('#t').innerHTML='<div class="grid">'+d.students.map((s,ix)=>{
+   const qs=quizList(s.grade);const done=qs.filter(q=>s.results[q.id]).length;const pct=qs.length?Math.round(done/qs.length*100):0;
    const gopts=G.map(g=>`<option value="${g.id}"${g.id===s.grade?' selected':''}>${esc(g.name)}</option>`).join('');
-   const det=qs.map(q=>{const r=s.results[q.id];return `<div>${esc(q.title)} : ${r?r.best+'/'+r.total+' ('+r.attempts+' مرة)':'-'}</div>`}).join('');
-   return `<tr><td>${esc(s.name)}</td><td class="code">${s.code}</td><td><select onchange="sg('${s.code}',this.value)" style="padding:4px;font-size:13px">${gopts}</select></td><td>${s.bound?'متفعل':'لسه'}</td><td>${done}/${qs.length}</td><td>${s.lastSeen?new Date(s.lastSeen).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'}):'-'}</td><td><button class="s" onclick="dt('${s.code}')">النتائج</button><button class="s" onclick="rs('${s.code}')">فك الموبايل</button><button class="s" onclick="dl('${s.code}')">حذف</button></td></tr><tr id="d-${s.code}" style="display:none"><td colspan="7" class="det">${det||'لا نتائج بعد'}</td></tr>`}).join('')+'</table>'
-}catch(e){sessionStorage.removeItem('k');$('#k').style.display='block';alert('المفتاح غلط')}}
-window.dt=c=>{const r=document.getElementById('d-'+c);r.style.display=r.style.display==='none'?'table-row':'none'};
+   const det=qs.map(q=>{const r=s.results[q.id];return `<div><span>${esc(q.title)}</span><span class="sc">${r?r.best+'/'+r.total+' ('+r.attempts+'×)':'-'}</span></div>`}).join('');
+   return `<div class="stu" data-k="${esc((s.name+' '+s.code).toLowerCase())}" style="animation-delay:${Math.min(ix,12)*35}ms"><div class="srow"><div class="av">${esc((s.name||'?').trim().charAt(0))}</div><div class="nm">${esc(s.name)}</div></div><div class="code">${s.code}<b onclick="cp('${s.code}',this)">نسخ</b></div><div class="meta"><span class="tag ${s.bound?'on':'off'}">${s.bound?'متفعل على موبايل':'لسه ما فتحش'}</span><span class="tag">${done}/${qs.length} اختبار</span></div><div class="prog"><i style="width:${pct}%"></i></div><div class="acts"><select onchange="sg('${s.code}',this.value)" style="flex:1;min-width:120px;font-size:13px;padding:8px 10px">${gopts}</select><button class="s" onclick="dt('${s.code}')">النتائج</button><button class="s" onclick="rs('${s.code}')">فك الموبايل</button><button class="s danger" onclick="dl('${s.code}')">حذف</button></div><div class="det" id="d-${s.code}">${det||'لا نتائج بعد'}</div></div>`}).join('')+'</div>';
+ filter();
+}catch(e){sessionStorage.removeItem('k');$('#k').style.display='block';$('#p').style.display='none';alert('المفتاح غلط')}}
+function filter(){const v=($('#q').value||'').trim().toLowerCase();document.querySelectorAll('.stu').forEach(el=>{el.style.display=!v||el.dataset.k.includes(v)?'':'none'})}
+window.cp=function(c,el){const t=String(c);const done=()=>{if(el){const o=el.textContent;el.textContent='تم ✓';setTimeout(()=>el.textContent=o,1400)}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()}};
+window.dt=c=>{const r=document.getElementById('d-'+c);if(r)r.classList.toggle('show')};
 window.rs=async c=>{if(confirm('فك ربط الكود بالموبايل؟')){await T('reset',{code:c});load()}};
 window.dl=async c=>{if(confirm('حذف الطالب؟')){await T('delete',{code:c});load()}};
 window.sg=async(c,g)=>{await T('grade',{code:c,grade:g});load()};
-$('#ok').onclick=()=>{key=$('#key').value.trim();load()};$('#rf').onclick=load;
-$('#add').onclick=async()=>{const n=$('#nm').value.trim();if(!n)return;const r=await T('add',{name:n,grade:$('#gr').value});$('#nc').textContent=r.name+' : '+r.code;$('#nm').value='';load()};
+$('#ok').onclick=()=>{key=$('#key').value.trim();load()};$('#rf').onclick=load;$('#q').oninput=filter;
+$('#add').onclick=async()=>{const n=$('#nm').value.trim();if(!n)return;const r=await T('add',{name:n,grade:$('#gr').value});const el=$('#nc');el.innerHTML=`تم إنشاء كود لـ ${esc(r.name)}<div class="code">${r.code}<b onclick="cp('${r.code}',this)">نسخ</b></div>`;el.classList.add('show');$('#nm').value='';load()};
 if(key)load();
 </script></body></html>
