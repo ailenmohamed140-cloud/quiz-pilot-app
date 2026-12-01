@@ -14,9 +14,19 @@ function save(){
   dirty=true;if(saving)return;saving=true;
   (async()=>{while(dirty){dirty=false;for(let t=0;t<3;t++){try{await redis(['SET',KEY,JSON.stringify(db)]);break;}catch(e){console.error('save fail',e.message);await new Promise(r=>setTimeout(r,500));}}}saving=false;})();
 }
+// Content shape: {grades:[{id,name,units:[{id,title,quizzes:[{id,title,questions:[...]}]}]}]}
+// An older single-unit file {unit,quizzes} is accepted and wrapped as one grade.
+function normalize(c){
+  if(c&&Array.isArray(c.grades)&&c.grades.length)return c;
+  return {grades:[{id:'p3',name:'الصف الثالث الإعدادي',units:[{id:'u1',title:(c&&c.unit)||'',quizzes:(c&&c.quizzes)||[]}]}]};
+}
+function gradeById(id){return content.grades.find(g=>g.id===id)||null;}
+function gradeFor(s){const g=s&&s.grade?gradeById(s.grade):null;return g||content.grades[0];}
+function findQuiz(g,id){for(const u of g.units){const q=u.quizzes.find(x=>x.id===id);if(q)return q;}return null;}
+function allQuizzes(g){const out=[];for(const u of g.units)for(const q of u.quizzes)out.push({id:q.id,title:q.title,total:q.questions.length,unit:u.title});return out;}
 async function init(){
-  if(RU){const v=await redis(['GET',KEY]);if(v)db=JSON.parse(v);const c=await redis(['GET',CKEY]);if(!c)throw new Error('no content in redis');content=JSON.parse(c);}
-  else{if(fs.existsSync(DB))db=JSON.parse(fs.readFileSync(DB,'utf8'));content=JSON.parse(fs.readFileSync(path.join(__dirname,'content.json'),'utf8'));}
+  if(RU){const v=await redis(['GET',KEY]);if(v)db=JSON.parse(v);const c=await redis(['GET',CKEY]);if(!c)throw new Error('no content in redis');content=normalize(JSON.parse(c));}
+  else{if(fs.existsSync(DB))db=JSON.parse(fs.readFileSync(DB,'utf8'));content=normalize(JSON.parse(fs.readFileSync(path.join(__dirname,'content.json'),'utf8')));}
   if(!db.teacherKey)db.teacherKey=process.env.TEACHER_KEY||crypto.randomBytes(5).toString('hex');
   // an explicitly set TEACHER_KEY always wins, so it can be rotated from the host dashboard
   if(process.env.TEACHER_KEY)db.teacherKey=process.env.TEACHER_KEY;
@@ -42,10 +52,10 @@ async function handler(req,res){
   const u=new URL(req.url,'http://x');const p=u.pathname;
   try{
   if(p.startsWith('/api/')){
-    if(p==='/api/login'&&req.method==='POST'){const a=auth(await body(req));if(a.err){return send(res,403,{error:a.err});}save();return send(res,200,{name:a.s.name,results:a.s.results||{}});}
-    if(p==='/api/content'&&req.method==='POST'){const a=auth(await body(req));if(a.err)return send(res,403,{error:a.err});return send(res,200,content);}
+    if(p==='/api/login'&&req.method==='POST'){const a=auth(await body(req));if(a.err){return send(res,403,{error:a.err});}save();const g=gradeFor(a.s);return send(res,200,{name:a.s.name,grade:g.id,gradeName:g.name,results:a.s.results||{}});}
+    if(p==='/api/content'&&req.method==='POST'){const a=auth(await body(req));if(a.err)return send(res,403,{error:a.err});const g=gradeFor(a.s);return send(res,200,{name:g.name,units:g.units});}
     if(p==='/api/result'&&req.method==='POST'){const b=await body(req);const a=auth(b);if(a.err)return send(res,403,{error:a.err});
-      const qz=content.quizzes.find(q=>q.id===b.quiz);if(!qz||!Array.isArray(b.answers))return send(res,400,{error:'bad'});
+      const qz=findQuiz(gradeFor(a.s),b.quiz);if(!qz||!Array.isArray(b.answers))return send(res,400,{error:'bad'});
       // score is computed on the server from the answers, not trusted from the client
       let score=0;qz.questions.forEach((q,i)=>{if(b.answers[i]===q.answer)score++;});
       a.s.results=a.s.results||{};const r=a.s.results[b.quiz]||{attempts:0,best:0};
@@ -54,8 +64,9 @@ async function handler(req,res){
     // teacher
     if(p.startsWith('/api/teacher/')){
       if(!isTeacher(req,u))return send(res,401,{error:'key'});
-      if(p==='/api/teacher/list')return send(res,200,{quizzes:content.quizzes.map(q=>({id:q.id,title:q.title,total:q.questions.length})),students:Object.entries(db.students).map(([code,s])=>({code,name:s.name,bound:!!s.device,lastSeen:s.lastSeen||null,results:s.results||{}}))});
-      if(p==='/api/teacher/add'&&req.method==='POST'){const b=await body(req);const n=String(b.name||'').trim().slice(0,60);if(!n)return send(res,400,{error:'name'});const c=newCode();db.students[c]={name:n,created:new Date().toISOString(),results:{}};save();return send(res,200,{code:c,name:n});}
+      if(p==='/api/teacher/list')return send(res,200,{grades:content.grades.map(g=>({id:g.id,name:g.name,units:g.units.map(x=>({id:x.id,title:x.title,quizzes:x.quizzes.map(q=>({id:q.id,title:q.title,total:q.questions.length}))}))})),quizzes:content.grades.flatMap(allQuizzes),students:Object.entries(db.students).map(([code,s])=>({code,name:s.name,grade:gradeFor(s).id,bound:!!s.device,lastSeen:s.lastSeen||null,results:s.results||{}}))});
+      if(p==='/api/teacher/add'&&req.method==='POST'){const b=await body(req);const n=String(b.name||'').trim().slice(0,60);if(!n)return send(res,400,{error:'name'});const g=b.grade&&gradeById(b.grade)?b.grade:content.grades[0].id;const c=newCode();db.students[c]={name:n,grade:g,created:new Date().toISOString(),results:{}};save();return send(res,200,{code:c,name:n,grade:g});}
+      if(p==='/api/teacher/grade'&&req.method==='POST'){const b=await body(req);const s=db.students[norm(b.code)];if(!s)return send(res,404,{error:'none'});if(!gradeById(b.grade))return send(res,400,{error:'grade'});s.grade=b.grade;save();return send(res,200,{ok:true,grade:s.grade});}
       if(p==='/api/teacher/reset'&&req.method==='POST'){const b=await body(req);const s=db.students[norm(b.code)];if(!s)return send(res,404,{error:'none'});delete s.device;delete s.boundAt;save();return send(res,200,{ok:true});}
       if(p==='/api/teacher/delete'&&req.method==='POST'){const b=await body(req);delete db.students[norm(b.code)];save();return send(res,200,{ok:true});}
     }
