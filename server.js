@@ -77,4 +77,6 @@ async function handler(req,res){
   res.writeHead(200,{'Content-Type':mime[path.extname(fp)]||'application/octet-stream','Cache-Control':'no-cache'});fs.createReadStream(fp).pipe(res);
   }catch(e){send(res,500,{error:'server'});}
 }
+// pick up newly published content without a redeploy (students and results stay as they are)
+if(RU)setInterval(async()=>{try{const c=await redis(['GET',CKEY]);if(c){const n=normalize(JSON.parse(c));if(JSON.stringify(n)!==JSON.stringify(content))content=n;}}catch(e){console.error('reload fail',e.message);}},120000);
 init().then(()=>http.createServer(handler).listen(PORT,()=>console.log('up',PORT,RU?'(redis)':'(file)')));
