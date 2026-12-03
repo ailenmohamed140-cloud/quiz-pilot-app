@@ -72,6 +72,7 @@ button.s.danger{color:#b91c1c;border-color:#f3d5d5;background:#fdf1f1}
 <div id="p" style="display:none">
  <div class="stats" id="stats"></div>
  <div class="card"><h3>إضافة طالب</h3><div class="g"><input id="nm" placeholder="اسم الطالب"><select id="gr"></select><button id="add">إنشاء كود</button></div><div class="newcode" id="nc"></div></div>
+ <div class="card"><h3>معاينة كطالب</h3><div class="hint">شوف المنصة بعين الطالب في أي صف، من غير كود ومن غير ربط بالموبايل، والنتائج مش بتتسجل. اللينك بيبطل بعد ١٢ ساعة.</div><div class="g" id="pvg"></div></div>
  <div class="card"><h3>روابط الشرح</h3><div class="hint">اختار الصف والدرس، والصق لينك يوتيوب. الفيديو بيتفتح للطالب جوه المنصة من غير ما يسيبها.</div><div class="g"><select id="vg"></select><select id="vq"></select></div><div class="g" style="margin-top:9px"><input id="vu" placeholder="https://youtu.be/..." style="flex:1 1 100%;direction:ltr;text-align:left"></div><div class="g" style="margin-top:9px"><button id="vs" style="flex:1 1 auto">حفظ اللينك</button><button class="s" id="vd" style="flex:0 0 auto">مسح اللينك</button></div><div class="newcode" id="vm"></div></div>
  <div class="card"><h3>الطلبة والنتائج</h3><div class="g" style="margin-bottom:12px"><input id="q" placeholder="دور على طالب بالاسم أو الكود"><button class="s" id="rf" style="flex:0 0 auto">تحديث</button></div><div id="t"></div></div>
 </div>
@@ -86,6 +87,7 @@ function stats(d){const tot=d.students.length,act=d.students.filter(s=>s.bound).
  return `<div class="stat"><div class="n">${tot}</div><div class="l">إجمالي الطلبة</div></div><div class="stat"><div class="n">${act}</div><div class="l">أكواد اتفعلت</div></div><div class="stat"><div class="n">${done}</div><div class="l">اختبارات اتحلت</div></div>`}
 async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.display='none';$('#p').style.display='block';sessionStorage.k=key;
  if(!$('#gr').options.length)$('#gr').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+ if(!$('#pvg').children.length)$('#pvg').innerHTML=G.map(g=>`<button style="flex:1 1 160px" onclick="pvGo('${g.id}')">معاينة: ${esc(g.name)}</button>`).join('');
  if(!$('#vg').options.length){$('#vg').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');fillVid();}
  $('#stats').innerHTML=stats(d);
  if(!d.students.length){$('#t').innerHTML='<div class="empty">لسه مفيش طلبة. اكتب اسم الطالب فوق واعمل له كود.</div>';return}
@@ -97,6 +99,7 @@ async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.d
  filter();
 }catch(e){sessionStorage.removeItem('k');$('#k').style.display='block';$('#p').style.display='none';alert('المفتاح غلط')}}
 function filter(){const v=($('#q').value||'').trim().toLowerCase();document.querySelectorAll('.stu').forEach(el=>{el.style.display=!v||el.dataset.k.includes(v)?'':'none'})}
+window.pvGo=g=>{const w=window.open('','_blank');T('preview',{grade:g}).then(r=>{w.location=r.url}).catch(()=>{if(w)w.close();alert('حصلت مشكلة في فتح المعاينة')})};
 window.cp=function(c,el){const t=String(c);const done=()=>{if(el){const o=el.textContent;el.textContent='تم ✓';setTimeout(()=>el.textContent=o,1400)}};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()}};
 window.dt=c=>{const r=document.getElementById('d-'+c);if(r)r.classList.toggle('show')};
