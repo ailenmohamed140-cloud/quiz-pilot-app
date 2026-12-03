@@ -26,7 +26,6 @@ button:hover{filter:brightness(1.06)}button:active{transform:scale(.975)}
 button.s{background:#eef2f9;color:#334155;box-shadow:none;border:1px solid var(--line);padding:8px 11px;font-size:13px;border-radius:10px;font-weight:700}
 button.s:hover{background:#e5ebf6}
 button.s.danger{color:#b91c1c;border-color:#f3d5d5;background:#fdf1f1}
-button.alt{background:#eef2f9;color:#1e3a8a;box-shadow:none;border:1.5px solid #c7d2ea}
 .g{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .g>*{flex:1 1 150px;min-width:0}
 .g>button{flex:0 0 auto;white-space:nowrap}
@@ -61,40 +60,31 @@ button.alt{background:#eef2f9;color:#1e3a8a;box-shadow:none;border:1.5px solid #
 .newcode{margin-top:12px;padding:12px;border-radius:14px;background:#eafaf0;border:1px solid #c8ecd7;font-weight:800;color:var(--ok);text-align:center;display:none}
 .newcode.show{display:block;animation:fadeUp .35s both}
 .newcode .code{background:#fff;color:#0f172a;margin-top:8px}
-.pkrow{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:14px;font-weight:700}
-.pkrow span{flex:1}
-.err{font-size:13px;color:#b91c1c;margin-top:8px;font-weight:700;display:none}
-.okm{font-size:13px;color:var(--ok);margin-top:8px;font-weight:700;display:none}
 </style></head><body>
 <header class="hero"><span class="orb"></span>
  <div class="brand"><div class="mark">∑</div><div><div class="bname">إشرحلي رياضة</div><div class="bsub">لوحة المدرس - م/ محمد رضا</div></div></div>
 </header>
 <main>
-<div class="card" id="k"><div class="lmark">∑</div><h3 style="justify-content:center">لوحة المدرس</h3>
-<button id="fp" style="width:100%;margin-bottom:10px;display:none">دخول بالبصمة / Face ID</button>
-<input id="key" placeholder="مفتاح المدرس" type="password"><button id="ok" class="alt" style="width:100%;margin-top:10px">دخول بالمفتاح</button>
-<div class="err" id="km"></div></div>
+<div class="card" id="k"><div class="lmark">∑</div><h3 style="justify-content:center">لوحة المدرس</h3><input id="key" placeholder="مفتاح المدرس" type="password"><button id="ok" style="width:100%;margin-top:10px">دخول</button></div>
 <div id="p" style="display:none">
  <div class="stats" id="stats"></div>
- <div class="card"><h3>الدخول بالبصمة / Face ID</h3><div id="pklist"></div><button class="alt" id="reg" style="width:100%">تفعيل البصمة على هذا الجهاز</button><div class="okm" id="pkm"></div></div>
  <div class="card"><h3>إضافة طالب</h3><div class="g"><input id="nm" placeholder="اسم الطالب"><select id="gr"></select><button id="add">إنشاء كود</button></div><div class="newcode" id="nc"></div></div>
- <div class="card"><h3>الطلبة والنتائج</h3><div class="g" style="margin-bottom:12px"><input id="q" placeholder="دور على طالب بالاسم أو الكود"><button class="s" id="rf" style="flex:0 0 auto">تحديث</button><button class="s danger" id="out" style="flex:0 0 auto">خروج</button></div><div id="t"></div></div>
+ <div class="card"><h3>روابط الشرح</h3><div class="g"><select id="vg"></select><select id="vq"></select></div><div class="g" style="margin-top:9px"><input id="vu" placeholder="الصق لينك يوتيوب هنا" style="flex:1 1 100%"></div><div class="g" style="margin-top:9px"><button id="vs">حفظ اللينك</button><button class="s" id="vd">مسح اللينك</button></div><div class="newcode" id="vm"></div></div>
+ <div class="card"><h3>الطلبة والنتائج</h3><div class="g" style="margin-bottom:12px"><input id="q" placeholder="دور على طالب بالاسم أو الكود"><button class="s" id="rf" style="flex:0 0 auto">تحديث</button></div><div id="t"></div></div>
 </div>
 </main>
 <script>
-let key=localStorage.qpk||sessionStorage.k||'',G=[],D=null;const $=s=>document.querySelector(s);
+let key=sessionStorage.k||'',G=[],D=null;const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const b2ab=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)).buffer;
-const ab2b=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-async function T(p,b){const r=await fetch('/api/teacher/'+p,{method:b!==undefined?'POST':'GET',headers:{'Content-Type':'application/json','x-teacher-key':key},body:b!==undefined?JSON.stringify(b):undefined});if(!r.ok)throw 0;return r.json()}
+async function T(p,b){const r=await fetch('/api/teacher/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json','x-teacher-key':key},body:b?JSON.stringify(b):undefined});if(!r.ok)throw 0;return r.json()}
 function quizList(gid){const g=G.find(x=>x.id===gid);const out=[];if(g)for(const u of g.units)for(const q of u.quizzes)out.push(q);return out}
 function stats(d){const tot=d.students.length,act=d.students.filter(s=>s.bound).length;
  const done=d.students.reduce((a,s)=>a+quizList(s.grade).filter(q=>s.results[q.id]).length,0);
  return `<div class="stat"><div class="n">${tot}</div><div class="l">إجمالي الطلبة</div></div><div class="stat"><div class="n">${act}</div><div class="l">أكواد اتفعلت</div></div><div class="stat"><div class="n">${done}</div><div class="l">اختبارات اتحلت</div></div>`}
-async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.display='none';$('#p').style.display='block';localStorage.qpk=key;sessionStorage.removeItem('k');
+async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.display='none';$('#p').style.display='block';sessionStorage.k=key;
  if(!$('#gr').options.length)$('#gr').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+ if(!$('#vg').options.length){$('#vg').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');fillVid();}
  $('#stats').innerHTML=stats(d);
- pklist();
  if(!d.students.length){$('#t').innerHTML='<div class="empty">لسه مفيش طلبة. اكتب اسم الطالب فوق واعمل له كود.</div>';return}
  $('#t').innerHTML='<div class="grid">'+d.students.map((s,ix)=>{
    const qs=quizList(s.grade);const done=qs.filter(q=>s.results[q.id]).length;const pct=qs.length?Math.round(done/qs.length*100):0;
@@ -102,7 +92,7 @@ async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.d
    const det=qs.map(q=>{const r=s.results[q.id];return `<div><span>${esc(q.title)}</span><span class="sc">${r?r.best+'/'+r.total+' ('+r.attempts+'×)':'-'}</span></div>`}).join('');
    return `<div class="stu" data-k="${esc((s.name+' '+s.code).toLowerCase())}" style="animation-delay:${Math.min(ix,12)*35}ms"><div class="srow"><div class="av">${esc((s.name||'?').trim().charAt(0))}</div><div class="nm">${esc(s.name)}</div></div><div class="code">${s.code}<b onclick="cp('${s.code}',this)">نسخ</b></div><div class="meta"><span class="tag ${s.bound?'on':'off'}">${s.bound?'متفعل على موبايل':'لسه ما فتحش'}</span><span class="tag">${done}/${qs.length} اختبار</span></div><div class="prog"><i style="width:${pct}%"></i></div><div class="acts"><select onchange="sg('${s.code}',this.value)" style="flex:1;min-width:120px;font-size:13px;padding:8px 10px">${gopts}</select><button class="s" onclick="dt('${s.code}')">النتائج</button><button class="s" onclick="rs('${s.code}')">فك الموبايل</button><button class="s danger" onclick="dl('${s.code}')">حذف</button></div><div class="det" id="d-${s.code}">${det||'لا نتائج بعد'}</div></div>`}).join('')+'</div>';
  filter();
-}catch(e){localStorage.removeItem('qpk');sessionStorage.removeItem('k');$('#k').style.display='block';$('#p').style.display='none';alert('المفتاح غلط')}}
+}catch(e){sessionStorage.removeItem('k');$('#k').style.display='block';$('#p').style.display='none';alert('المفتاح غلط')}}
 function filter(){const v=($('#q').value||'').trim().toLowerCase();document.querySelectorAll('.stu').forEach(el=>{el.style.display=!v||el.dataset.k.includes(v)?'':'none'})}
 window.cp=function(c,el){const t=String(c);const done=()=>{if(el){const o=el.textContent;el.textContent='تم ✓';setTimeout(()=>el.textContent=o,1400)}};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()}};
@@ -110,44 +100,12 @@ window.dt=c=>{const r=document.getElementById('d-'+c);if(r)r.classList.toggle('s
 window.rs=async c=>{if(confirm('فك ربط الكود بالموبايل؟')){await T('reset',{code:c});load()}};
 window.dl=async c=>{if(confirm('حذف الطالب؟')){await T('delete',{code:c});load()}};
 window.sg=async(c,g)=>{await T('grade',{code:c,grade:g});load()};
-window.rmPk=async id=>{if(confirm('إزالة البصمة من الجهاز ده؟')){await T('passkey/remove',{id});pklist()}};
-async function pklist(){try{const d=await T('passkey/list');$('#pklist').innerHTML=d.passkeys.length?d.passkeys.map(k=>`<div class="pkrow"><span>${esc(k.name)}</span><button class="s danger" onclick="rmPk('${k.id}')">إزالة</button></div>`).join(''):'<div class="empty" style="padding:6px">لسه مفيش بصمة متفعلة</div>'}catch(e){}}
-async function fpLogin(){
- const m=$('#km');m.style.display='none';
- try{
-  const o=await fetch('/api/teacher/passkey/login-options',{method:'POST'}).then(r=>r.json());
-  if(o.error)throw new Error(o.error);
-  o.challenge=b2ab(o.challenge);
-  if(o.allowCredentials)o.allowCredentials=o.allowCredentials.map(c=>({type:'public-key',id:b2ab(c.id),transports:c.transports}));
-  const as=await navigator.credentials.get({publicKey:o});
-  const r=await fetch('/api/teacher/passkey/login-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:as.id,response:{clientDataJSON:ab2b(as.response.clientDataJSON),authenticatorData:ab2b(as.response.authenticatorData),signature:ab2b(as.response.signature)}})}).then(r=>r.json());
-  if(r.error)throw new Error(r.error);
-  key=r.token;localStorage.qpk=key;load();
- }catch(e){m.textContent='البصمة ما تمتش. جرب تاني أو ادخل بالمفتاح.';m.style.display='block'}
-}
-async function regPk(){
- const m=$('#pkm');m.style.display='none';
- try{
-  const o=await T('passkey/register-options',{});
-  o.challenge=b2ab(o.challenge);o.user.id=b2ab(o.user.id);
-  if(o.excludeCredentials)o.excludeCredentials=o.excludeCredentials.map(c=>({type:'public-key',id:b2ab(c.id),transports:c.transports}));
-  const cr=await navigator.credentials.create({publicKey:o});
-  const nm=(/iPhone|iPad/.test(navigator.userAgent)?'الموبايل':'الجهاز')+' - '+new Date().toLocaleDateString('ar-EG');
-  await T('passkey/register-verify',{id:cr.id,name:nm,response:{clientDataJSON:ab2b(cr.response.clientDataJSON),attestationObject:ab2b(cr.response.attestationObject)}});
-  m.textContent='تم تفعيل البصمة ✓ المرة الجاية ادخل بيها من أول زرار';m.style.display='block';pklist();
- }catch(e){m.textContent='البصمة ما اتفعلتش. جرب تاني.';m.style.display='block'}
-}
-async function fpAvail(){
- if(!window.PublicKeyCredential||!navigator.credentials)return;
- try{
-  const o=await fetch('/api/teacher/passkey/login-options',{method:'POST'});if(!o.ok)return;
-  $('#fp').style.display='block';
- }catch(e){}
-}
+function fillVid(){const qs=quizList($('#vg').value);$('#vq').innerHTML=qs.map(q=>`<option value="${q.id}">${esc(q.title)}${q.video?' \u2713':''}</option>`).join('');showVid()}
+function showVid(){const q=quizList($('#vg').value).find(x=>x.id===$('#vq').value);$('#vu').value=(q&&q.video)||''}
+function vmsg(t,ok){const m=$('#vm');m.textContent=t;m.classList.toggle('show',true);m.style.color=ok?'':'#b91c1c'}
+async function vset(u){try{const r=await T('link',{grade:$('#vg').value,quiz:$('#vq').value,url:u});await load();fillVid();vmsg(r.video?'تم الحفظ \u2713':'تم المسح \u2713',true)}catch(e){vmsg('اللينك مش صح. حط لينك يوتيوب زي youtube.com/watch?v=... أو youtu.be/...',false)}}
+$('#vg').onchange=fillVid;$('#vq').onchange=showVid;$('#vs').onclick=()=>vset($('#vu').value.trim());$('#vd').onclick=()=>vset('');
 $('#ok').onclick=()=>{key=$('#key').value.trim();load()};$('#rf').onclick=load;$('#q').oninput=filter;
-$('#fp').onclick=fpLogin;$('#reg').onclick=regPk;
-$('#out').onclick=async()=>{try{await T('logout',{})}catch(e){};localStorage.removeItem('qpk');sessionStorage.removeItem('k');key='';location.reload()};
 $('#add').onclick=async()=>{const n=$('#nm').value.trim();if(!n)return;const r=await T('add',{name:n,grade:$('#gr').value});const el=$('#nc');el.innerHTML=`تم إنشاء كود لـ ${esc(r.name)}<div class="code">${r.code}<b onclick="cp('${r.code}',this)">نسخ</b></div>`;el.classList.add('show');$('#nm').value='';load()};
-fpAvail();
 if(key)load();
 </script></body></html>
