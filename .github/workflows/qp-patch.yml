@@ -1,0 +1,133 @@
+name: qp-patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch and push
+        run: |
+          cat > /tmp/p.diff <<'QP_PATCH_EOF'
+diff --git a/index.html b/index.html
+index d8b011b..ed5be4b 100644
+--- a/index.html
++++ b/index.html
+@@ -128,6 +128,7 @@ body.quiz main{margin-top:0;padding-top:calc(env(safe-area-inset-top) + 14px)}
+ const $=s=>document.querySelector(s),app=$('#app');
+ const dev=(()=>{let d=localStorage.qz_dev;if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.qz_dev=d}return d})();
+ let code=localStorage.qz_code||'',me=null,content=null,results={},ALL={};
++const pv=new URLSearchParams(location.search).get('preview')||'';
+ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ // a^b or a^(b) -> superscript, digits/digits -> fraction slash; done inside the LTR run so nothing gets reordered
+ function sup(t){return t.replace(/\^\(([^)]*)\)/g,'<sup>$1</sup>').replace(/\^(-?[0-9\u0660-\u0669]+|-?[A-Za-z]|-?[\u0621-\u064A])/g,'<sup>$1</sup>').replace(/(\d+)\/(\d+)/g,'$1/$2')}
+@@ -179,7 +180,7 @@ function M(s){
+   }
+   return out.replace(/\uE000(\d+)\uE001/g,(_,d)=>'<sup>'+esc(exps[+d])+'</sup>');
+ }
+-async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code,device:dev},b||{}))});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'err';return j}
++async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code,device:dev,preview:pv},b||{}))});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'err';return j}
+ const msg={bad_code:'الكود غلط، راجعه مع المستر',other_device:'الكود ده متفعل على موبايل تاني. كلم المستر عشان يفتحه على موبايلك',bad_device:'حصلت مشكلة في الجهاز',err:'حصلت مشكلة، جرب تاني'};
+ const LT=['أ','ب','ج','د'];
+ function ringSVG(pct,size,stroke,cls){const r=(size-stroke)/2,C=2*Math.PI*r,off=C*(1-pct/100);
+@@ -190,7 +191,7 @@ function login(e){document.body.classList.remove("quiz");app.innerHTML=`<div cla
+ function index(){ALL={};content.units.forEach(u=>u.quizzes.forEach(q=>ALL[q.id]=q))}
+ function home(){document.body.classList.remove("quiz");index();const qs=Object.keys(ALL);let done=0;qs.forEach(id=>{if(results[id])done++});const pct=qs.length?Math.round(done/qs.length*100):0;
+  let n=0;
+- app.innerHTML=`<div class="card hello" style="--d:0"><div class="who"><div class="hi">أهلا يا ${esc(me)}</div><div class="muted">${esc(content.name)}</div></div><div class="ring">${ringSVG(pct,62,7)}<div class="num">${done}/${qs.length}</div></div></div>`
++ app.innerHTML=`<div class="card hello" style="--d:0"><div class="who"><div class="hi">${pv?'معاينة كطالب':'أهلا يا '+esc(me)}</div><div class="muted">${esc(content.name)}${pv?' - النتائج مش بتتسجل':''}</div></div><div class="ring">${ringSVG(pct,62,7)}<div class="num">${done}/${qs.length}</div></div></div>`
+  +content.units.map(u=>`<div class="unit">${esc(u.title)}</div>`+u.quizzes.map(q=>{const r=results[q.id];n++;return `<div class="card quiz" style="--d:${n}"><div class="qrow"><div><div class="qname">${esc(q.title)}</div><div class="qmeta">${q.questions.length} أسئلة</div></div><span class="chip ${r?'done':'new'}">${r?`أعلى درجة ${r.best}/${r.total}`:'لسه'}</span></div><button class="btn${r?' ghost':''}" data-id="${q.id}">${r?'حل تاني':'ابدأ'}</button>${q.video?`<button class="btn vid" data-vid="${q.id}"><span class="pl">▶</span>شاهد الشرح</button>`:''}</div>`}).join('')).join('');
+  app.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>start(b.dataset.id));app.querySelectorAll('button[data-vid]').forEach(b=>b.onclick=()=>playVideo(b.dataset.vid))}
+ function vidId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:''}
+@@ -212,6 +213,8 @@ function start(id){const q=ALL[id];if(!q)return;let i=0,ans=[],locked=false;docu
+    $('#h').onclick=home;$('#r2').onclick=()=>start(id)}catch(x){app.innerHTML=`<div class="card"><div class="err">${msg[x]||msg.err}</div><button id="h" class="btn sec">رجوع</button></div>`;$('#h').onclick=home}}
+  show()}
+ (async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
++ if(pv){app.innerHTML='<div class="card skel"></div><div class="card skel" style="height:120px"></div>';
++  try{const r=await api('login');me=r.name;results={};if(r.gradeName)$('#sub').textContent=r.gradeName+' - رياضيات';content=await api('content');return home()}catch(x){return app.innerHTML='<div class="card"><div class="err">لينك المعاينة انتهى أو اتقفل. افتح لينك جديد من لوحة المدرس</div></div>'}}
+  if(code){app.innerHTML='<div class="card skel"></div><div class="card skel" style="height:120px"></div>';
+   try{const r=await api('login');me=r.name;results=r.results;if(r.gradeName)$('#sub').textContent=r.gradeName+' - رياضيات';content=await api('content');return home()}catch(x){if(x==='bad_code'||x==='other_device'){localStorage.removeItem('qz_code');return login(x)}return app.innerHTML=`<div class="card"><div class="err">${msg.err}<br>لازم تكون متصل بالإنترنت</div><button class="btn sec" onclick="location.reload()">جرب تاني</button></div>`}}
+  login()})();
+diff --git a/server.js b/server.js
+index e72fc58..bb57162 100644
+--- a/server.js
++++ b/server.js
+@@ -7,6 +7,7 @@ let content=null; // quiz content (questions + answers) is loaded from private R
+ // Storage: Upstash Redis REST when UPSTASH_REDIS_REST_URL/TOKEN are set (survives Render free spin-down), else a local file.
+ const RU=process.env.UPSTASH_REDIS_REST_URL,RT=process.env.UPSTASH_REDIS_REST_TOKEN,PFX=process.env.QP_PREFIX||'quizpilot',KEY=PFX+':db',CKEY=PFX+':content';
+ let db={students:{}};
++const previews={}; // teacher preview links: token -> {grade, exp} (in-memory, 12h)
+ async function redis(cmd){const r=await fetch(RU,{method:'POST',headers:{Authorization:'Bearer '+RT,'Content-Type':'application/json'},body:JSON.stringify(cmd)});if(!r.ok)throw new Error('redis '+r.status);return (await r.json()).result;}
+ let saving=false,dirty=false;
+ function save(){
+@@ -26,6 +27,8 @@ function ytId(u){const s=String(u||'').trim();if(!s)return null;let m=s.match(/(
+ // content lives in Redis; a lesson link is a data edit, so this writes it back without a redeploy
+ async function saveContent(){if(!RU){fs.writeFileSync(path.join(__dirname,'content.json'),JSON.stringify(content,null,1));return;}for(let t=0;t<3;t++){try{await redis(['SET',CKEY,JSON.stringify(content)]);return;}catch(e){await new Promise(r=>setTimeout(r,400));}}throw new Error('content save');}
+ function gradeFor(s){const g=s&&s.grade?gradeById(s.grade):null;return g||content.grades[0];}
++// Teacher preview: a short-lived token opens one grade as a student, no code and no device lock.
++function previewAuth(b){const p=b&&previews[String(b.preview||'')];if(!p||p.exp<Date.now())return null;return gradeById(p.grade);}
+ function findQuiz(g,id){for(const u of g.units){const q=u.quizzes.find(x=>x.id===id);if(q)return q;}return null;}
+ function allQuizzes(g){const out=[];for(const u of g.units)for(const q of u.quizzes)out.push({id:q.id,title:q.title,total:q.questions.length,unit:u.title,video:q.video||''});return out;}
+ async function init(){
+@@ -56,9 +59,11 @@ async function handler(req,res){
+   const u=new URL(req.url,'http://x');const p=u.pathname;
+   try{
+   if(p.startsWith('/api/')){
+-    if(p==='/api/login'&&req.method==='POST'){const a=auth(await body(req));if(a.err){return send(res,403,{error:a.err});}save();const g=gradeFor(a.s);return send(res,200,{name:a.s.name,grade:g.id,gradeName:g.name,results:a.s.results||{}});}
+-    if(p==='/api/content'&&req.method==='POST'){const a=auth(await body(req));if(a.err)return send(res,403,{error:a.err});const g=gradeFor(a.s);return send(res,200,{name:g.name,units:g.units});}
+-    if(p==='/api/result'&&req.method==='POST'){const b=await body(req);const a=auth(b);if(a.err)return send(res,403,{error:a.err});
++    if(p==='/api/login'&&req.method==='POST'){const b=await body(req);const pv=previewAuth(b);if(pv)return send(res,200,{name:'المستر',grade:pv.id,gradeName:pv.name,results:{},preview:true});const a=auth(b);if(a.err){return send(res,403,{error:a.err});}save();const g=gradeFor(a.s);return send(res,200,{name:a.s.name,grade:g.id,gradeName:g.name,results:a.s.results||{}});}
++    if(p==='/api/content'&&req.method==='POST'){const b=await body(req);const pv=previewAuth(b);if(pv)return send(res,200,{name:pv.name,units:pv.units,preview:true});const a=auth(b);if(a.err)return send(res,403,{error:a.err});const g=gradeFor(a.s);return send(res,200,{name:g.name,units:g.units});}
++    if(p==='/api/result'&&req.method==='POST'){const b=await body(req);const pv=previewAuth(b);
++      if(pv){const qz0=findQuiz(pv,b.quiz);if(!qz0||!Array.isArray(b.answers))return send(res,400,{error:'bad'});let sc0=0;qz0.questions.forEach((q,i)=>{if(b.answers[i]===q.answer)sc0++;});return send(res,200,{score:sc0,total:qz0.questions.length,results:{},preview:true});}
++      const a=auth(b);if(a.err)return send(res,403,{error:a.err});
+       const qz=findQuiz(gradeFor(a.s),b.quiz);if(!qz||!Array.isArray(b.answers))return send(res,400,{error:'bad'});
+       // score is computed on the server from the answers, not trusted from the client
+       let score=0;qz.questions.forEach((q,i)=>{if(b.answers[i]===q.answer)score++;});
+@@ -73,6 +78,7 @@ async function handler(req,res){
+       if(p==='/api/teacher/add'&&req.method==='POST'){const b=await body(req);const n=String(b.name||'').trim().slice(0,60);if(!n)return send(res,400,{error:'name'});const g=b.grade&&gradeById(b.grade)?b.grade:content.grades[0].id;const c=newCode();db.students[c]={name:n,grade:g,created:new Date().toISOString(),results:{}};save();return send(res,200,{code:c,name:n,grade:g});}
+       if(p==='/api/teacher/grade'&&req.method==='POST'){const b=await body(req);const s=db.students[norm(b.code)];if(!s)return send(res,404,{error:'none'});if(!gradeById(b.grade))return send(res,400,{error:'grade'});s.grade=b.grade;save();return send(res,200,{ok:true,grade:s.grade});}
+       if(p==='/api/teacher/reset'&&req.method==='POST'){const b=await body(req);const s=db.students[norm(b.code)];if(!s)return send(res,404,{error:'none'});delete s.device;delete s.boundAt;save();return send(res,200,{ok:true});}
++      if(p==='/api/teacher/preview'&&req.method==='POST'){const b=await body(req);const g=gradeById(b.grade);if(!g)return send(res,400,{error:'grade'});const t=crypto.randomBytes(12).toString('base64url');previews[t]={grade:g.id,exp:Date.now()+12*3600*1000};return send(res,200,{ok:true,url:'/?preview='+t});}
+       if(p==='/api/teacher/delete'&&req.method==='POST'){const b=await body(req);delete db.students[norm(b.code)];save();return send(res,200,{ok:true});}
+     }
+     return send(res,404,{error:'nf'});
+diff --git a/teacher.html b/teacher.html
+index f0d52cd..e4b69f7 100644
+--- a/teacher.html
++++ b/teacher.html
+@@ -72,6 +72,7 @@ button.s.danger{color:#b91c1c;border-color:#f3d5d5;background:#fdf1f1}
+ <div id="p" style="display:none">
+  <div class="stats" id="stats"></div>
+  <div class="card"><h3>إضافة طالب</h3><div class="g"><input id="nm" placeholder="اسم الطالب"><select id="gr"></select><button id="add">إنشاء كود</button></div><div class="newcode" id="nc"></div></div>
++ <div class="card"><h3>معاينة كطالب</h3><div class="hint">شوف المنصة بعين الطالب في أي صف، من غير كود ومن غير ربط بالموبايل، والنتائج مش بتتسجل. اللينك بيبطل بعد ١٢ ساعة.</div><div class="g" id="pvg"></div></div>
+  <div class="card"><h3>روابط الشرح</h3><div class="hint">اختار الصف والدرس، والصق لينك يوتيوب. الفيديو بيتفتح للطالب جوه المنصة من غير ما يسيبها.</div><div class="g"><select id="vg"></select><select id="vq"></select></div><div class="g" style="margin-top:9px"><input id="vu" placeholder="https://youtu.be/..." style="flex:1 1 100%;direction:ltr;text-align:left"></div><div class="g" style="margin-top:9px"><button id="vs" style="flex:1 1 auto">حفظ اللينك</button><button class="s" id="vd" style="flex:0 0 auto">مسح اللينك</button></div><div class="newcode" id="vm"></div></div>
+  <div class="card"><h3>الطلبة والنتائج</h3><div class="g" style="margin-bottom:12px"><input id="q" placeholder="دور على طالب بالاسم أو الكود"><button class="s" id="rf" style="flex:0 0 auto">تحديث</button></div><div id="t"></div></div>
+ </div>
+@@ -86,6 +87,7 @@ function stats(d){const tot=d.students.length,act=d.students.filter(s=>s.bound).
+  return `<div class="stat"><div class="n">${tot}</div><div class="l">إجمالي الطلبة</div></div><div class="stat"><div class="n">${act}</div><div class="l">أكواد اتفعلت</div></div><div class="stat"><div class="n">${done}</div><div class="l">اختبارات اتحلت</div></div>`}
+ async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.display='none';$('#p').style.display='block';sessionStorage.k=key;
+  if(!$('#gr').options.length)$('#gr').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
++ if(!$('#pvg').children.length)$('#pvg').innerHTML=G.map(g=>`<button style="flex:1 1 160px" onclick="pvGo('${g.id}')">معاينة: ${esc(g.name)}</button>`).join('');
+  if(!$('#vg').options.length){$('#vg').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');fillVid();}
+  $('#stats').innerHTML=stats(d);
+  if(!d.students.length){$('#t').innerHTML='<div class="empty">لسه مفيش طلبة. اكتب اسم الطالب فوق واعمل له كود.</div>';return}
+@@ -97,6 +99,7 @@ async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.d
+  filter();
+ }catch(e){sessionStorage.removeItem('k');$('#k').style.display='block';$('#p').style.display='none';alert('المفتاح غلط')}}
+ function filter(){const v=($('#q').value||'').trim().toLowerCase();document.querySelectorAll('.stu').forEach(el=>{el.style.display=!v||el.dataset.k.includes(v)?'':'none'})}
++window.pvGo=g=>{const w=window.open('','_blank');T('preview',{grade:g}).then(r=>{w.location=r.url}).catch(()=>{if(w)w.close();alert('حصلت مشكلة في فتح المعاينة')})};
+ window.cp=function(c,el){const t=String(c);const done=()=>{if(el){const o=el.textContent;el.textContent='تم ✓';setTimeout(()=>el.textContent=o,1400)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()}};
+ window.dt=c=>{const r=document.getElementById('d-'+c);if(r)r.classList.toggle('show')};
+QP_PATCH_EOF
+          git apply --stat /tmp/p.diff
+          git apply /tmp/p.diff
+          git config user.name "deploy"
+          git config user.email "deploy@users.noreply.github.com"
+          git add index.html server.js teacher.html
+          git rm -f .github/workflows/qp-patch.yml
+          git commit -m "Teacher preview mode: preview-as-student per grade, no code, no device lock"
+          git push
