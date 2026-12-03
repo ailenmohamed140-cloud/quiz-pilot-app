@@ -20,6 +20,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .mark{width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#fbbf24,#f59e0b);color:#4a2500;font-weight:800;font-size:24px;box-shadow:0 8px 18px rgba(245,158,11,.36);direction:ltr}
 .bname{font-weight:800;font-size:19px;line-height:1.2}
 .bteacher{font-size:12.5px;opacity:.82;font-weight:600;margin-top:2px}
+.brand>div:nth-child(2){min-width:0}
+.hprof{margin-inline-start:auto;flex:0 0 auto;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:5px 6px;border-radius:999px;backdrop-filter:blur(6px)}
+.hprof img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.65)}
+.hprof .hn{font-size:12px;font-weight:700;white-space:nowrap}
 .grade{margin-top:14px;position:relative;display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:700;backdrop-filter:blur(6px)}
 main{max-width:560px;margin:-26px auto 0;padding:0 14px;position:relative}
 .card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid rgba(15,23,42,.05);box-shadow:0 10px 26px rgba(15,23,42,.07);animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--d,0) * 45ms)}
@@ -66,6 +70,16 @@ input:focus{outline:0;border-color:var(--brand2);background:#fff;box-shadow:0 0 
 .quiz .btn.ghost{background:#eef2ff;color:var(--brand2);border:1.5px solid #dbe2f7;box-shadow:none}
 .quiz .btn.vid{background:#fff8ef;color:#a16207;border:1.5px solid #f6e0c2;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:8px}
 .quiz .btn.vid:active{background:#fdf0dd}
+.pick{display:flex;align-items:center;gap:13px;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.pick:active{transform:scale(.985)}
+.pick .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:21px;color:#fff;flex:0 0 auto}
+.pick.v1 .ic{background:linear-gradient(140deg,#4338ca,#1e3a8a);box-shadow:0 8px 18px rgba(30,58,138,.28)}
+.pick.v2 .ic{background:linear-gradient(140deg,#fbbf24,#f59e0b);box-shadow:0 8px 18px rgba(245,158,11,.3)}
+.pick.v3 .ic{background:linear-gradient(140deg,#14b8a6,#0f766e);box-shadow:0 8px 18px rgba(15,118,110,.28)}
+.pick .tt{flex:1 1 auto;min-width:0}
+.pick .t1{font-weight:800;font-size:16.5px}
+.pick .t2{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px}
+.pick .chev{color:#b9c2d6;font-size:20px;font-weight:800;flex:0 0 auto}
 .pl{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:linear-gradient(140deg,#fbbf24,#f59e0b);color:#fff;font-size:9px;flex:0 0 auto;box-shadow:0 3px 8px rgba(245,158,11,.35)}
 .vcard{padding:12px 12px 14px}
 .vhead{display:flex;align-items:center;gap:9px;margin-bottom:10px}
@@ -125,7 +139,7 @@ body.quiz main{margin-top:0;padding-top:calc(env(safe-area-inset-top) + 14px)}
 @keyframes sh{to{background-position:-120% 0}}
 </style></head><body>
 <header class="hero"><span class="orb"></span><span class="orb2"></span>
- <div class="brand"><div class="mark">∑</div><div><div class="bname">إشرحلي رياضة</div><div class="bteacher">م/ محمد رضا</div></div></div>
+ <div class="brand"><div class="mark">∑</div><div><div class="bname">إشرحلي رياضة</div><div class="bteacher">م/ محمد رضا</div></div><div class="hprof"><img src="avatar.webp" alt="مستر محمد رضا"><span class="hn">مستر محمد رضا</span><svg width="15" height="11" viewBox="0 0 20 14" aria-hidden="true"><path fill="#ff0033" d="M19.6 2.2c-.2-.9-.9-1.6-1.8-1.8C16.2 0 10 0 10 0S3.8 0 2.2.4C1.3.6.6 1.3.4 2.2 0 3.8 0 7 0 7s0 3.2.4 4.8c.2.9.9 1.6 1.8 1.8C3.8 14 10 14 10 14s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8z"/><path fill="#fff" d="M8 10V4l5.2 3L8 10z"/></svg></div></div>
  <div class="grade" id="sub">تالتة إعدادي - رياضيات</div>
 </header>
 <main id="app"></main>
@@ -196,17 +210,29 @@ function login(e){document.body.classList.remove("quiz");app.innerHTML=`<div cla
  $('#go').onclick=async()=>{code=$('#c').value.replace(/[^0-9A-Za-z]/g,'').toUpperCase();if(!code)return;try{const r=await api('login');localStorage.qz_code=code;me=r.name;results=r.results;if(r.gradeName)$('#sub').textContent=r.gradeName+' - رياضيات';content=await api('content');home()}catch(x){code='';login(x)}};
  $('#c').addEventListener('keydown',ev=>{if(ev.key==='Enter')$('#go').click()})}
 function index(){ALL={};content.units.forEach(u=>u.quizzes.forEach(q=>ALL[q.id]=q))}
-function home(){document.body.classList.remove("quiz");index();const qs=Object.keys(ALL);let done=0;qs.forEach(id=>{if(results[id])done++});const pct=qs.length?Math.round(done/qs.length*100):0;
+const VK={video:{t:'الشرح',meta:'فيديو شرح',btn:'شاهد الشرح',empty:'لسه مفيش فيديوهات شرح لصفك',empty2:'أول ما مستر محمد يضيف شرح بالفيديو هيظهر هنا'},review:{t:'المراجعة وحل الامتحانات',meta:'فيديو مراجعة',btn:'شاهد الفيديو',empty:'لسه مفيش فيديوهات مراجعة لصفك',empty2:'أول ما مستر محمد يضيف مراجعة أو حل امتحان هيظهر هنا'}};
+function home(){document.body.classList.remove("quiz");index();const qs=Object.keys(ALL);const vids=k=>content.units.reduce((a,u)=>a+u.quizzes.filter(q=>q[k]).length,0);const nv=vids('video'),nr=vids('review');
+ app.innerHTML=`<div class="card hello" style="--d:0"><div class="who"><div class="hi">${pv?'معاينة كطالب':'أهلا يا '+esc(me)}</div><div class="muted">${esc(content.name)}${pv?' - النتائج مش بتتسجل':''}</div></div></div>`
+ +`<div class="card pick v1" style="--d:1" id="goq"><div class="ic">✎</div><div class="tt"><div class="t1">الامتحانات</div><div class="t2">${qs.length} اختبار تدريبي</div></div><div class="chev">‹</div></div>`
+ +`<div class="card pick v2" style="--d:2" id="gov"><div class="ic">▶</div><div class="tt"><div class="t1">الشرح</div><div class="t2">${nv?nv+' فيديو':'فيديوهات شرح الدروس'}</div></div><div class="chev">‹</div></div>`
+ +`<div class="card pick v3" style="--d:3" id="gor"><div class="ic">★</div><div class="tt"><div class="t1">المراجعة وحل الامتحانات</div><div class="t2">${nr?nr+' فيديو':'مراجعة المنهج وحل امتحانات'}</div></div><div class="chev">‹</div></div>`;
+ $('#goq').onclick=quizzesHome;$('#gov').onclick=()=>videosHome('video');$('#gor').onclick=()=>videosHome('review')}
+function quizzesHome(){document.body.classList.remove("quiz");index();const qs=Object.keys(ALL);let done=0;qs.forEach(id=>{if(results[id])done++});const pct=qs.length?Math.round(done/qs.length*100):0;
  let n=0;
- app.innerHTML=`<div class="card hello" style="--d:0"><div class="who"><div class="hi">${pv?'معاينة كطالب':'أهلا يا '+esc(me)}</div><div class="muted">${esc(content.name)}${pv?' - النتائج مش بتتسجل':''}</div></div><div class="ring">${ringSVG(pct,62,7)}<div class="num">${done}/${qs.length}</div></div></div>`
- +content.units.map(u=>`<div class="unit">${esc(u.title)}</div>`+u.quizzes.map(q=>{const r=results[q.id];n++;return `<div class="card quiz" style="--d:${n}"><div class="qrow"><div><div class="qname">${esc(q.title)}</div><div class="qmeta">${q.questions.length} أسئلة</div></div><span class="chip ${r?'done':'new'}">${r?`أعلى درجة ${r.best}/${r.total}`:'لسه'}</span></div><button class="btn${r?' ghost':''}" data-id="${q.id}">${r?'حل تاني':'ابدأ'}</button>${q.video?`<button class="btn vid" data-vid="${q.id}"><span class="pl">▶</span>شاهد الشرح</button>`:''}</div>`}).join('')).join('');
- app.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>start(b.dataset.id));app.querySelectorAll('button[data-vid]').forEach(b=>b.onclick=()=>playVideo(b.dataset.vid))}
+ app.innerHTML=`<div class="qtop"><button class="back" id="bkq" aria-label="رجوع">→</button><div class="qtitle">الامتحانات</div></div><div class="card hello" style="--d:0"><div class="who"><div class="hi">${pv?'معاينة كطالب':'أهلا يا '+esc(me)}</div><div class="muted">${esc(content.name)}</div></div><div class="ring">${ringSVG(pct,62,7)}<div class="num">${done}/${qs.length}</div></div></div>`
+ +content.units.map(u=>`<div class="unit">${esc(u.title)}</div>`+u.quizzes.map(q=>{const r=results[q.id];n++;return `<div class="card quiz" style="--d:${n}"><div class="qrow"><div><div class="qname">${esc(q.title)}</div><div class="qmeta">${q.questions.length} أسئلة</div></div><span class="chip ${r?'done':'new'}">${r?`أعلى درجة ${r.best}/${r.total}`:'لسه'}</span></div><button class="btn${r?' ghost':''}" data-id="${q.id}">${r?'حل تاني':'ابدأ'}</button></div>`}).join('')).join('');
+ app.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>start(b.dataset.id));$('#bkq').onclick=home}
+function videosHome(kind){const K=VK[kind]||VK.video;document.body.classList.remove("quiz");index();const any=content.units.some(u=>u.quizzes.some(q=>q[kind]));
+ let n=0;
+ app.innerHTML=`<div class="qtop"><button class="back" id="bkv" aria-label="رجوع">→</button><div class="qtitle">${K.t}</div></div>`
+ +(any?content.units.map(u=>{const vs=u.quizzes.filter(q=>q[kind]);if(!vs.length)return '';return `<div class="unit">${esc(u.title)}</div>`+vs.map(q=>`<div class="card quiz" style="--d:${++n}"><div class="qrow"><div><div class="qname">${esc(q.title)}</div><div class="qmeta">${K.meta}</div></div></div><button class="btn vid" data-vid="${q.id}"><span class="pl">▶</span>${K.btn}</button></div>`).join('')}).join(''):`<div class="card" style="--d:1;text-align:center;padding:24px 18px"><div style="font-size:15px;font-weight:800">${K.empty}</div><div class="muted" style="margin-top:7px;font-size:12.5px">${K.empty2}</div></div>`);
+ app.querySelectorAll('button[data-vid]').forEach(b=>b.onclick=()=>playVideo(b.dataset.vid,kind));$('#bkv').onclick=home}
 function vidId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:''}
-function playVideo(id){const q=ALL[id];if(!q||!q.video)return;const v=vidId(q.video);if(!v){window.open(q.video,"_blank","noopener");return}document.body.classList.add("quiz");window.scrollTo({top:0});app.innerHTML=`<div class="qtop"><button class="back" id="vx" aria-label="رجوع">→</button><div class="qtitle">${esc(q.title)}</div></div><div class="card qcard vcard"><div class="vhead"><span class="pl">▶</span><div class="vtitle">${esc(q.title)}</div></div><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&modestbranding=1&playsinline=1&autoplay=1&disablekb=1&iv_load_policy=3" title="${esc(q.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="vfoot"><span class="vhint">لو الفيديو مش شغال عندك، افتحه على يوتيوب</span><a class="btn sec vopen" href="${esc(q.video)}" target="_blank" rel="noopener noreferrer">افتح على يوتيوب</a></div></div>`;$("#vx").onclick=home}
+function playVideo(id,kind){const q=ALL[id];if(!q)return;const url=q[kind==='review'?'review':'video']||q.video;if(!url)return;const v=vidId(url);if(!v){window.open(url,"_blank","noopener");return}document.body.classList.add("quiz");window.scrollTo({top:0});app.innerHTML=`<div class="qtop"><button class="back" id="vx" aria-label="رجوع">→</button><div class="qtitle">${esc(q.title)}</div></div><div class="card qcard vcard"><div class="vhead"><span class="pl">▶</span><div class="vtitle">${esc(q.title)}</div></div><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&modestbranding=1&playsinline=1&autoplay=1&disablekb=1&iv_load_policy=3" title="${esc(q.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="vfoot"><span class="vhint">لو الفيديو مش شغال عندك، افتحه على يوتيوب</span><a class="btn sec vopen" href="${esc(url)}" target="_blank" rel="noopener noreferrer">افتح على يوتيوب</a></div></div>`;$("#vx").onclick=()=>videosHome(kind)}
 function start(id){const q=ALL[id];if(!q)return;let i=0,ans=[],locked=false;document.body.classList.add("quiz");
  function show(){locked=false;const Q=q.questions[i];window.scrollTo({top:0});
  app.innerHTML=`<div class="qtop"><button class="back" id="bk" aria-label="رجوع">→</button><div class="qtitle">${esc(q.title)}</div><span class="qnum">${i+1}/${q.questions.length}</span></div><div class="bar"><i style="width:${(i)/q.questions.length*100}%"></i></div><div class="card qcard"><div class="q">${M(Q.q)}</div><div class="opts">${Q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="lt">${LT[k]||k+1}</span><span class="ot">${M(o)}</span></button>`).join('')}</div><div id="fb"></div>${brandTag()}</div>`;
- app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));$('#bk').onclick=home;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));$('#bk').onclick=quizzesHome;
  requestAnimationFrame(()=>{const b=$('.bar>i');if(b)b.style.width=(i+1)/q.questions.length*100+'%'})}
  function pick(k){if(locked)return;locked=true;const Q=q.questions[i];ans[i]=k;
   app.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(j===Q.answer)b.classList.add('ok');else if(j===k)b.classList.add('no')});
@@ -217,7 +243,7 @@ function start(id){const q=ALL[id];if(!q)return;let i=0,ans=[],locked=false;docu
   try{const r=await api('result',{quiz:id,answers:ans});results=r.results;const pct=Math.round(r.score/r.total*100);const C=(2*Math.PI*64).toFixed(1),off=(2*Math.PI*64*(1-pct/100)).toFixed(1);
    app.innerHTML=`<div class="card result"><div class="bigring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="#e6ebf5" stroke-width="11"/><circle id="arc" cx="75" cy="75" r="64" fill="none" stroke="url(#g2)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.3,1)"/><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs></svg><div class="val"><div class="sc">${r.score}/${r.total}</div><div class="of">${pct}%</div></div></div><div class="rmsg">${r.score===r.total?'ممتاز! كل الإجابات صح':r.score>=r.total*0.7?'كويس جدا، راجع اللي غلط وكمّل':'راجع الحلول وحاول تاني'}</div><div class="muted" style="margin-top:8px">${esc(q.title)}</div><button id="h" class="btn">الرجوع للقائمة</button><button id="r2" class="btn sec">حل تاني</button></div>`;
    requestAnimationFrame(()=>{const a=$('#arc');if(a)setTimeout(()=>{a.style.strokeDashoffset=off},60)});
-   $('#h').onclick=home;$('#r2').onclick=()=>start(id)}catch(x){app.innerHTML=`<div class="card"><div class="err">${msg[x]||msg.err}</div><button id="h" class="btn sec">رجوع</button></div>`;$('#h').onclick=home}}
+   $('#h').onclick=quizzesHome;$('#r2').onclick=()=>start(id)}catch(x){app.innerHTML=`<div class="card"><div class="err">${msg[x]||msg.err}</div><button id="h" class="btn sec">رجوع</button></div>`;$('#h').onclick=quizzesHome}}
  show()}
 (async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
  if(pv){app.innerHTML='<div class="card skel"></div><div class="card skel" style="height:120px"></div>';

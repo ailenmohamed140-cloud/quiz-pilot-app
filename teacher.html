@@ -74,6 +74,7 @@ button.s.danger{color:#b91c1c;border-color:#f3d5d5;background:#fdf1f1}
  <div class="card"><h3>إضافة طالب</h3><div class="g"><input id="nm" placeholder="اسم الطالب"><select id="gr"></select><button id="add">إنشاء كود</button></div><div class="newcode" id="nc"></div></div>
  <div class="card"><h3>معاينة كطالب</h3><div class="hint">شوف المنصة بعين الطالب في أي صف، من غير كود ومن غير ربط بالموبايل، والنتائج مش بتتسجل. اللينك بيبطل بعد ١٢ ساعة.</div><div class="g" id="pvg"></div></div>
  <div class="card"><h3>روابط الشرح</h3><div class="hint">اختار الصف والدرس، والصق لينك يوتيوب. الفيديو بيتفتح للطالب جوه المنصة من غير ما يسيبها.</div><div class="g"><select id="vg"></select><select id="vq"></select></div><div class="g" style="margin-top:9px"><input id="vu" placeholder="https://youtu.be/..." style="flex:1 1 100%;direction:ltr;text-align:left"></div><div class="g" style="margin-top:9px"><button id="vs" style="flex:1 1 auto">حفظ اللينك</button><button class="s" id="vd" style="flex:0 0 auto">مسح اللينك</button></div><div class="newcode" id="vm"></div></div>
+ <div class="card"><h3>روابط المراجعة وحل الامتحانات</h3><div class="hint">نفس طريقة روابط الشرح، بس اللينكات دي بتظهر للطالب في قسم المراجعة وحل الامتحانات.</div><div class="g"><select id="rg"></select><select id="rq"></select></div><div class="g" style="margin-top:9px"><input id="ru" placeholder="https://youtu.be/..." style="flex:1 1 100%;direction:ltr;text-align:left"></div><div class="g" style="margin-top:9px"><button id="rs2" style="flex:1 1 auto">حفظ اللينك</button><button class="s" id="rd2" style="flex:0 0 auto">مسح اللينك</button></div><div class="newcode" id="rm"></div></div>
  <div class="card"><h3>الطلبة والنتائج</h3><div class="g" style="margin-bottom:12px"><input id="q" placeholder="دور على طالب بالاسم أو الكود"><button class="s" id="rf" style="flex:0 0 auto">تحديث</button></div><div id="t"></div></div>
 </div>
 </main>
@@ -89,6 +90,7 @@ async function load(){try{const d=await T('list');G=d.grades;D=d;$('#k').style.d
  if(!$('#gr').options.length)$('#gr').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
  if(!$('#pvg').children.length)$('#pvg').innerHTML=G.map(g=>`<button style="flex:1 1 160px" onclick="pvGo('${g.id}')">معاينة: ${esc(g.name)}</button>`).join('');
  if(!$('#vg').options.length){$('#vg').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');fillVid();}
+ if(!$('#rg').options.length){$('#rg').innerHTML=G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');fillRev();}
  $('#stats').innerHTML=stats(d);
  if(!d.students.length){$('#t').innerHTML='<div class="empty">لسه مفيش طلبة. اكتب اسم الطالب فوق واعمل له كود.</div>';return}
  $('#t').innerHTML='<div class="grid">'+d.students.map((s,ix)=>{
@@ -109,8 +111,13 @@ window.sg=async(c,g)=>{await T('grade',{code:c,grade:g});load()};
 function fillVid(){const qs=quizList($('#vg').value);$('#vq').innerHTML=qs.map(q=>`<option value="${q.id}">${esc(q.title)}${q.video?' \u2713':''}</option>`).join('');showVid()}
 function showVid(){const q=quizList($('#vg').value).find(x=>x.id===$('#vq').value);$('#vu').value=(q&&q.video)||''}
 function vmsg(t,ok){const m=$('#vm');m.textContent=t;m.classList.toggle('show',true);m.classList.toggle('bad',!ok)}
-async function vset(u){try{const r=await T('link',{grade:$('#vg').value,quiz:$('#vq').value,url:u});await load();fillVid();vmsg(r.video?'تم الحفظ \u2713':'تم المسح \u2713',true)}catch(e){vmsg('اللينك مش صح. حط لينك يوتيوب زي youtube.com/watch?v=... أو youtu.be/...',false)}}
+async function vset(u){try{const r=await T('link',{grade:$('#vg').value,quiz:$('#vq').value,url:u,field:'video'});await load();fillVid();vmsg(r.video?'تم الحفظ \u2713':'تم المسح \u2713',true)}catch(e){vmsg('اللينك مش صح. حط لينك يوتيوب زي youtube.com/watch?v=... أو youtu.be/...',false)}}
 $('#vg').onchange=fillVid;$('#vq').onchange=showVid;$('#vs').onclick=()=>vset($('#vu').value.trim());$('#vd').onclick=()=>vset('');
+function fillRev(){const qs=quizList($('#rg').value);$('#rq').innerHTML=qs.map(q=>`<option value="${q.id}">${esc(q.title)}${q.review?' \u2713':''}</option>`).join('');showRev()}
+function showRev(){const q=quizList($('#rg').value).find(x=>x.id===$('#rq').value);$('#ru').value=(q&&q.review)||''}
+function rmsg(t,ok){const m=$('#rm');m.textContent=t;m.classList.toggle('show',true);m.classList.toggle('bad',!ok)}
+async function rset(u){try{const r=await T('link',{grade:$('#rg').value,quiz:$('#rq').value,url:u,field:'review'});await load();fillRev();rmsg(r.video?'تم الحفظ \u2713':'تم المسح \u2713',true)}catch(e){rmsg('اللينك مش صح. حط لينك يوتيوب زي youtube.com/watch?v=... أو youtu.be/...',false)}}
+$('#rg').onchange=fillRev;$('#rq').onchange=showRev;$('#rs2').onclick=()=>rset($('#ru').value.trim());$('#rd2').onclick=()=>rset('');
 $('#ok').onclick=()=>{key=$('#key').value.trim();load()};$('#rf').onclick=load;$('#q').oninput=filter;
 $('#add').onclick=async()=>{const n=$('#nm').value.trim();if(!n)return;const r=await T('add',{name:n,grade:$('#gr').value});const el=$('#nc');el.innerHTML=`تم إنشاء كود لـ ${esc(r.name)}<div class="code">${r.code}<b onclick="cp('${r.code}',this)">نسخ</b></div>`;el.classList.add('show');$('#nm').value='';load()};
 if(key)load();
