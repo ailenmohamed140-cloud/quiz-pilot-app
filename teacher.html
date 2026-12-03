@@ -59,6 +59,9 @@ button.s.danger{color:#b91c1c;border-color:#f3d5d5;background:#fdf1f1}
 #k .lmark{width:64px;height:64px;margin:4px auto 12px;border-radius:20px;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;background:linear-gradient(140deg,#4338ca,#1e3a8a);box-shadow:0 14px 28px rgba(67,56,202,.3);direction:ltr}
 .newcode{margin-top:12px;padding:12px;border-radius:14px;background:#eafaf0;border:1px solid #c8ecd7;font-weight:800;color:var(--ok);text-align:center;display:none}
 .newcode.show{display:block;animation:fadeUp .35s both}
+.hint{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.5;margin:-4px 0 11px}
+#vm.show{color:var(--ok)}
+#vm.show.bad{color:#b91c1c}
 .newcode .code{background:#fff;color:#0f172a;margin-top:8px}
 </style></head><body>
 <header class="hero"><span class="orb"></span>
@@ -69,7 +72,7 @@ button.s.danger{color:#b91c1c;border-color:#f3d5d5;background:#fdf1f1}
 <div id="p" style="display:none">
  <div class="stats" id="stats"></div>
  <div class="card"><h3>إضافة طالب</h3><div class="g"><input id="nm" placeholder="اسم الطالب"><select id="gr"></select><button id="add">إنشاء كود</button></div><div class="newcode" id="nc"></div></div>
- <div class="card"><h3>روابط الشرح</h3><div class="g"><select id="vg"></select><select id="vq"></select></div><div class="g" style="margin-top:9px"><input id="vu" placeholder="الصق لينك يوتيوب هنا" style="flex:1 1 100%"></div><div class="g" style="margin-top:9px"><button id="vs">حفظ اللينك</button><button class="s" id="vd">مسح اللينك</button></div><div class="newcode" id="vm"></div></div>
+ <div class="card"><h3>روابط الشرح</h3><div class="hint">اختار الصف والدرس، والصق لينك يوتيوب. الفيديو بيتفتح للطالب جوه المنصة من غير ما يسيبها.</div><div class="g"><select id="vg"></select><select id="vq"></select></div><div class="g" style="margin-top:9px"><input id="vu" placeholder="https://youtu.be/..." style="flex:1 1 100%;direction:ltr;text-align:left"></div><div class="g" style="margin-top:9px"><button id="vs" style="flex:1 1 auto">حفظ اللينك</button><button class="s" id="vd" style="flex:0 0 auto">مسح اللينك</button></div><div class="newcode" id="vm"></div></div>
  <div class="card"><h3>الطلبة والنتائج</h3><div class="g" style="margin-bottom:12px"><input id="q" placeholder="دور على طالب بالاسم أو الكود"><button class="s" id="rf" style="flex:0 0 auto">تحديث</button></div><div id="t"></div></div>
 </div>
 </main>
@@ -102,7 +105,7 @@ window.dl=async c=>{if(confirm('حذف الطالب؟')){await T('delete',{code:
 window.sg=async(c,g)=>{await T('grade',{code:c,grade:g});load()};
 function fillVid(){const qs=quizList($('#vg').value);$('#vq').innerHTML=qs.map(q=>`<option value="${q.id}">${esc(q.title)}${q.video?' \u2713':''}</option>`).join('');showVid()}
 function showVid(){const q=quizList($('#vg').value).find(x=>x.id===$('#vq').value);$('#vu').value=(q&&q.video)||''}
-function vmsg(t,ok){const m=$('#vm');m.textContent=t;m.classList.toggle('show',true);m.style.color=ok?'':'#b91c1c'}
+function vmsg(t,ok){const m=$('#vm');m.textContent=t;m.classList.toggle('show',true);m.classList.toggle('bad',!ok)}
 async function vset(u){try{const r=await T('link',{grade:$('#vg').value,quiz:$('#vq').value,url:u});await load();fillVid();vmsg(r.video?'تم الحفظ \u2713':'تم المسح \u2713',true)}catch(e){vmsg('اللينك مش صح. حط لينك يوتيوب زي youtube.com/watch?v=... أو youtu.be/...',false)}}
 $('#vg').onchange=fillVid;$('#vq').onchange=showVid;$('#vs').onclick=()=>vset($('#vu').value.trim());$('#vd').onclick=()=>vset('');
 $('#ok').onclick=()=>{key=$('#key').value.trim();load()};$('#rf').onclick=load;$('#q').oninput=filter;

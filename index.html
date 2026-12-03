@@ -59,12 +59,17 @@ input:focus{outline:0;border-color:var(--brand2);background:#fff;box-shadow:0 0 
 .chip.new{background:#fff7e6;color:#a16207}
 .quiz .btn{margin-top:12px;font-size:15.5px;padding:11px 14px}
 .quiz .btn.ghost{background:#eef2ff;color:var(--brand2);border:1.5px solid #dbe2f7;box-shadow:none}
-.quiz .btn.vid{background:#fff7ed;color:#b45309;border:1.5px solid #fde3c0;box-shadow:none}
-.quiz .btn.vid .pl{font-size:11px;margin-inline-end:6px}
-.vframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin-top:10px;box-shadow:0 8px 20px rgba(15,23,42,.18)}
+.quiz .btn.vid{background:#fff8ef;color:#a16207;border:1.5px solid #f6e0c2;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.quiz .btn.vid:active{background:#fdf0dd}
+.pl{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:linear-gradient(140deg,#fbbf24,#f59e0b);color:#fff;font-size:9px;flex:0 0 auto;box-shadow:0 3px 8px rgba(245,158,11,.35)}
+.vcard{padding:12px 12px 14px}
+.vhead{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.vhead .vtitle{font-weight:800;font-size:15px;line-height:1.3;flex:1;min-width:0}
+.vframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1220;box-shadow:0 12px 26px rgba(15,23,42,.22)}
 .vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vtitle{font-weight:800;font-size:15.5px;line-height:1.35;padding-inline-end:6px}
-.vopen{display:block;text-align:center;text-decoration:none;margin-top:10px}
+.vfoot{margin-top:11px}
+.vhint{display:block;font-size:12.5px;color:var(--muted);font-weight:600;text-align:center;margin-bottom:9px}
+.vopen{display:block;text-align:center;text-decoration:none;margin-top:0;font-size:15px;padding:12px}
 /* quiz */
 .qtop{display:flex;align-items:center;gap:10px;margin:6px 2px 10px}
 .qtop .qtitle{flex:1 1 auto;font-weight:800;font-size:14.5px;line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -189,7 +194,7 @@ function home(){document.body.classList.remove("quiz");index();const qs=Object.k
  +content.units.map(u=>`<div class="unit">${esc(u.title)}</div>`+u.quizzes.map(q=>{const r=results[q.id];n++;return `<div class="card quiz" style="--d:${n}"><div class="qrow"><div><div class="qname">${esc(q.title)}</div><div class="qmeta">${q.questions.length} أسئلة</div></div><span class="chip ${r?'done':'new'}">${r?`أعلى درجة ${r.best}/${r.total}`:'لسه'}</span></div><button class="btn${r?' ghost':''}" data-id="${q.id}">${r?'حل تاني':'ابدأ'}</button>${q.video?`<button class="btn vid" data-vid="${q.id}"><span class="pl">▶</span>شاهد الشرح</button>`:''}</div>`}).join('')).join('');
  app.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>start(b.dataset.id));app.querySelectorAll('button[data-vid]').forEach(b=>b.onclick=()=>playVideo(b.dataset.vid))}
 function vidId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:''}
-function playVideo(id){const q=ALL[id];if(!q||!q.video)return;const v=vidId(q.video);if(!v){window.open(q.video,"_blank","noopener");return}document.body.classList.add("quiz");window.scrollTo({top:0});app.innerHTML=`<div class="qtop"><button class="back" id="vx" aria-label="رجوع">→</button><div class="qtitle">${esc(q.title)}</div></div><div class="card qcard"><div class="vtitle">${esc(q.title)}</div><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&modestbranding=1&playsinline=1&autoplay=1&disablekb=1&iv_load_policy=3" title="${esc(q.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="btn sec vopen" href="${esc(q.video)}" target="_blank" rel="noopener noreferrer">افتح على يوتيوب</a></div>`;$("#vx").onclick=home}
+function playVideo(id){const q=ALL[id];if(!q||!q.video)return;const v=vidId(q.video);if(!v){window.open(q.video,"_blank","noopener");return}document.body.classList.add("quiz");window.scrollTo({top:0});app.innerHTML=`<div class="qtop"><button class="back" id="vx" aria-label="رجوع">→</button><div class="qtitle">${esc(q.title)}</div></div><div class="card qcard vcard"><div class="vhead"><span class="pl">▶</span><div class="vtitle">${esc(q.title)}</div></div><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&modestbranding=1&playsinline=1&autoplay=1&disablekb=1&iv_load_policy=3" title="${esc(q.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="vfoot"><span class="vhint">لو الفيديو مش شغال عندك، افتحه على يوتيوب</span><a class="btn sec vopen" href="${esc(q.video)}" target="_blank" rel="noopener noreferrer">افتح على يوتيوب</a></div></div>`;$("#vx").onclick=home}
 function start(id){const q=ALL[id];if(!q)return;let i=0,ans=[],locked=false;document.body.classList.add("quiz");
  function show(){locked=false;const Q=q.questions[i];window.scrollTo({top:0});
  app.innerHTML=`<div class="qtop"><button class="back" id="bk" aria-label="رجوع">→</button><div class="qtitle">${esc(q.title)}</div><span class="qnum">${i+1}/${q.questions.length}</span></div><div class="bar"><i style="width:${(i)/q.questions.length*100}%"></i></div><div class="card qcard"><div class="q">${M(Q.q)}</div><div class="opts">${Q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="lt">${LT[k]||k+1}</span><span class="ot">${M(o)}</span></button>`).join('')}</div><div id="fb"></div></div>`;
