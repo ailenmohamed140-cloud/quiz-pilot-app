@@ -1,0 +1,87 @@
+name: qp-patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply patch and push
+        run: |
+          set -e
+          base64 -d <<'QP_B64' > /tmp/qp.patch
+          ZGlmZiAtLWdpdCBhL2luZGV4Lmh0bWwgYi9pbmRleC5odG1sCmluZGV4IDkzOGY3OTIuLmFlOWFh
+          MmYgMTAwNjQ0Ci0tLSBhL2luZGV4Lmh0bWwKKysrIGIvaW5kZXguaHRtbApAQCAtMjE5LDEyICsy
+          MTksMTIgQEAgZnVuY3Rpb24gaG9tZSgpe2RvY3VtZW50LmJvZHkuY2xhc3NMaXN0LnJlbW92ZSgi
+          cXVpeiIpO2luZGV4KCk7Y29uc3QgcXM9T2JqZWN0LmsKICAkKCcjZ29xJykub25jbGljaz1xdWl6
+          emVzSG9tZTskKCcjZ292Jykub25jbGljaz0oKT0+dmlkZW9zSG9tZSgndmlkZW8nKTskKCcjZ29y
+          Jykub25jbGljaz0oKT0+dmlkZW9zSG9tZSgncmV2aWV3Jyl9CiBmdW5jdGlvbiBxdWl6emVzSG9t
+          ZSgpe2RvY3VtZW50LmJvZHkuY2xhc3NMaXN0LnJlbW92ZSgicXVpeiIpO2luZGV4KCk7Y29uc3Qg
+          cXM9T2JqZWN0LmtleXMoQUxMKTtsZXQgZG9uZT0wO3FzLmZvckVhY2goaWQ9PntpZihyZXN1bHRz
+          W2lkXSlkb25lKyt9KTtjb25zdCBwY3Q9cXMubGVuZ3RoP01hdGgucm91bmQoZG9uZS9xcy5sZW5n
+          dGgqMTAwKTowOwogIGxldCBuPTA7Ci0gYXBwLmlubmVySFRNTD1gPGRpdiBjbGFzcz0icXRvcCI+
+          PGJ1dHRvbiBjbGFzcz0iYmFjayIgaWQ9ImJrcSIgYXJpYS1sYWJlbD0i2LHYrNmI2LkiPuKGkjwv
+          YnV0dG9uPjxkaXYgY2xhc3M9InF0aXRsZSI+2KfZhNin2YXYqtit2KfZhtin2Ko8L2Rpdj48L2Rp
+          dj48ZGl2IGNsYXNzPSJjYXJkIGhlbGxvIiBzdHlsZT0iLS1kOjAiPjxkaXYgY2xhc3M9IndobyI+
+          PGRpdiBjbGFzcz0iaGkiPiR7cHY/J9mF2LnYp9mK2YbYqSDZg9i32KfZhNioJzon2KPZh9mE2Kcg
+          2YrYpyAnK2VzYyhtZSl9PC9kaXY+PGRpdiBjbGFzcz0ibXV0ZWQiPiR7ZXNjKGNvbnRlbnQubmFt
+          ZSl9PC9kaXY+PC9kaXY+PGRpdiBjbGFzcz0icmluZyI+JHtyaW5nU1ZHKHBjdCw2Miw3KX08ZGl2
+          IGNsYXNzPSJudW0iPiR7ZG9uZX0vJHtxcy5sZW5ndGh9PC9kaXY+PC9kaXY+PC9kaXY+YAorIGFw
+          cC5pbm5lckhUTUw9YDxkaXYgY2xhc3M9ImNhcmQiIHN0eWxlPSItLWQ6MDtkaXNwbGF5OmZsZXg7
+          YWxpZ24taXRlbXM6Y2VudGVyO2dhcDoxMHB4O3BhZGRpbmc6OXB4IDEycHgiPjxidXR0b24gY2xh
+          c3M9ImJhY2siIHN0eWxlPSJiYWNrZ3JvdW5kOiNmMWY1ZmIiIGlkPSJia3EiIGFyaWEtbGFiZWw9
+          Itix2KzZiNi5Ij7ihpI8L2J1dHRvbj48ZGl2IHN0eWxlPSJmbGV4OjEgMSBhdXRvO2ZvbnQtd2Vp
+          Z2h0OjgwMDtmb250LXNpemU6MTQuNXB4O21pbi13aWR0aDowIj7Yp9mE2KfZhdiq2K3Yp9mG2KfY
+          qjwvZGl2PjwvZGl2PjxkaXYgY2xhc3M9ImNhcmQgaGVsbG8iIHN0eWxlPSItLWQ6MSI+PGRpdiBj
+          bGFzcz0id2hvIj48ZGl2IGNsYXNzPSJoaSI+JHtwdj8n2YXYudin2YrZhtipINmD2LfYp9mE2Kgn
+          OifYo9mH2YTYpyDZitinICcrZXNjKG1lKX08L2Rpdj48ZGl2IGNsYXNzPSJtdXRlZCI+JHtlc2Mo
+          Y29udGVudC5uYW1lKX08L2Rpdj48L2Rpdj48ZGl2IGNsYXNzPSJyaW5nIj4ke3JpbmdTVkcocGN0
+          LDYyLDcpfTxkaXYgY2xhc3M9Im51bSI+JHtkb25lfS8ke3FzLmxlbmd0aH08L2Rpdj48L2Rpdj48
+          L2Rpdj5gCiAgK2NvbnRlbnQudW5pdHMubWFwKHU9PmA8ZGl2IGNsYXNzPSJ1bml0Ij4ke2VzYyh1
+          LnRpdGxlKX08L2Rpdj5gK3UucXVpenplcy5tYXAocT0+e2NvbnN0IHI9cmVzdWx0c1txLmlkXTtu
+          Kys7cmV0dXJuIGA8ZGl2IGNsYXNzPSJjYXJkIHF1aXoiIHN0eWxlPSItLWQ6JHtufSI+PGRpdiBj
+          bGFzcz0icXJvdyI+PGRpdj48ZGl2IGNsYXNzPSJxbmFtZSI+JHtlc2MocS50aXRsZSl9PC9kaXY+
+          PGRpdiBjbGFzcz0icW1ldGEiPiR7cS5xdWVzdGlvbnMubGVuZ3RofSDYo9iz2KbZhNipPC9kaXY+
+          PC9kaXY+PHNwYW4gY2xhc3M9ImNoaXAgJHtyPydkb25lJzonbmV3J30iPiR7cj9g2KPYudmE2Ykg
+          2K/Ysdis2KkgJHtyLmJlc3R9LyR7ci50b3RhbH1gOifZhNiz2YcnfTwvc3Bhbj48L2Rpdj48YnV0
+          dG9uIGNsYXNzPSJidG4ke3I/JyBnaG9zdCc6Jyd9IiBkYXRhLWlkPSIke3EuaWR9Ij4ke3I/J9it
+          2YQg2KrYp9mG2YonOifYp9io2K/Yoyd9PC9idXR0b24+PC9kaXY+YH0pLmpvaW4oJycpKS5qb2lu
+          KCcnKTsKICBhcHAucXVlcnlTZWxlY3RvckFsbCgnYnV0dG9uW2RhdGEtaWRdJykuZm9yRWFjaChi
+          PT5iLm9uY2xpY2s9KCk9PnN0YXJ0KGIuZGF0YXNldC5pZCkpOyQoJyNia3EnKS5vbmNsaWNrPWhv
+          bWV9CiBmdW5jdGlvbiB2aWRlb3NIb21lKGtpbmQpe2NvbnN0IEs9Vktba2luZF18fFZLLnZpZGVv
+          O2RvY3VtZW50LmJvZHkuY2xhc3NMaXN0LnJlbW92ZSgicXVpeiIpO2luZGV4KCk7Y29uc3QgYW55
+          PWNvbnRlbnQudW5pdHMuc29tZSh1PT51LnF1aXp6ZXMuc29tZShxPT5xW2tpbmRdKSk7CiAgbGV0
+          IG49MDsKLSBhcHAuaW5uZXJIVE1MPWA8ZGl2IGNsYXNzPSJxdG9wIj48YnV0dG9uIGNsYXNzPSJi
+          YWNrIiBpZD0iYmt2IiBhcmlhLWxhYmVsPSLYsdis2YjYuSI+4oaSPC9idXR0b24+PGRpdiBjbGFz
+          cz0icXRpdGxlIj4ke0sudH08L2Rpdj48L2Rpdj5gCisgYXBwLmlubmVySFRNTD1gPGRpdiBjbGFz
+          cz0iY2FyZCIgc3R5bGU9Ii0tZDowO2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2Fw
+          OjEwcHg7cGFkZGluZzo5cHggMTJweCI+PGJ1dHRvbiBjbGFzcz0iYmFjayIgc3R5bGU9ImJhY2tn
+          cm91bmQ6I2YxZjVmYiIgaWQ9ImJrdiIgYXJpYS1sYWJlbD0i2LHYrNmI2LkiPuKGkjwvYnV0dG9u
+          PjxkaXYgc3R5bGU9ImZsZXg6MSAxIGF1dG87Zm9udC13ZWlnaHQ6ODAwO2ZvbnQtc2l6ZToxNC41
+          cHg7bWluLXdpZHRoOjAiPiR7Sy50fTwvZGl2PjwvZGl2PmAKICArKGFueT9jb250ZW50LnVuaXRz
+          Lm1hcCh1PT57Y29uc3QgdnM9dS5xdWl6emVzLmZpbHRlcihxPT5xW2tpbmRdKTtpZighdnMubGVu
+          Z3RoKXJldHVybiAnJztyZXR1cm4gYDxkaXYgY2xhc3M9InVuaXQiPiR7ZXNjKHUudGl0bGUpfTwv
+          ZGl2PmArdnMubWFwKHE9PmA8ZGl2IGNsYXNzPSJjYXJkIHF1aXoiIHN0eWxlPSItLWQ6JHsrK259
+          Ij48ZGl2IGNsYXNzPSJxcm93Ij48ZGl2PjxkaXYgY2xhc3M9InFuYW1lIj4ke2VzYyhxLnRpdGxl
+          KX08L2Rpdj48ZGl2IGNsYXNzPSJxbWV0YSI+JHtLLm1ldGF9PC9kaXY+PC9kaXY+PC9kaXY+PGJ1
+          dHRvbiBjbGFzcz0iYnRuIHZpZCIgZGF0YS12aWQ9IiR7cS5pZH0iPjxzcGFuIGNsYXNzPSJwbCI+
+          4pa2PC9zcGFuPiR7Sy5idG59PC9idXR0b24+PC9kaXY+YCkuam9pbignJyl9KS5qb2luKCcnKTpg
+          PGRpdiBjbGFzcz0iY2FyZCIgc3R5bGU9Ii0tZDoxO3RleHQtYWxpZ246Y2VudGVyO3BhZGRpbmc6
+          MjRweCAxOHB4Ij48ZGl2IHN0eWxlPSJmb250LXNpemU6MTVweDtmb250LXdlaWdodDo4MDAiPiR7
+          Sy5lbXB0eX08L2Rpdj48ZGl2IGNsYXNzPSJtdXRlZCIgc3R5bGU9Im1hcmdpbi10b3A6N3B4O2Zv
+          bnQtc2l6ZToxMi41cHgiPiR7Sy5lbXB0eTJ9PC9kaXY+PC9kaXY+YCk7CiAgYXBwLnF1ZXJ5U2Vs
+          ZWN0b3JBbGwoJ2J1dHRvbltkYXRhLXZpZF0nKS5mb3JFYWNoKGI9PmIub25jbGljaz0oKT0+cGxh
+          eVZpZGVvKGIuZGF0YXNldC52aWQsa2luZCkpOyQoJyNia3YnKS5vbmNsaWNrPWhvbWV9CiBmdW5j
+          dGlvbiB2aWRJZCh1KXtjb25zdCBtPVN0cmluZyh1fHwnJykubWF0Y2goLyg/OnlvdXR1XC5iZVwv
+          fFs/Jl12PXxcL3Nob3J0c1wvfFwvZW1iZWRcL3xcL2xpdmVcLykoW0EtWmEtejAtOV8tXXs2LH0p
+          Lyk7cmV0dXJuIG0/bVsxXTonJ30K
+          QP_B64
+          git apply /tmp/qp.patch
+          git config user.name deploy
+          git config user.email deploy@users.noreply.github.com
+          git add index.html
+          git rm -f .github/workflows/qp-patch.yml
+          git commit -m 'Section headers: card style so they clear the hero on phone'
+          git push
