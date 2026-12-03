@@ -79,7 +79,8 @@ input:focus{outline:0;border-color:var(--brand2);background:#fff;box-shadow:0 0 
 .opt.no{background:#fdeeee;border-color:#ef5350}
 .opt.no .lt{background:#dc2626;color:#fff}
 .opt:disabled{cursor:default}
-.math{direction:ltr;unicode-bidi:isolate;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-feature-settings:"frac" 0,"afrc" 0}
+.math{direction:ltr;unicode-bidi:isolate-override;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-feature-settings:"frac" 0,"afrc" 0}
+.arw{unicode-bidi:isolate;direction:rtl}
 .math.nw{white-space:nowrap}
 .sol{background:linear-gradient(180deg,#f5f8ff,#eef4ff);border:1px solid #dbe6ff;border-radius:16px;padding:13px;margin-top:14px;line-height:1.85;animation:slideUp .38s cubic-bezier(.2,.7,.3,1) both}
 .sol.no{background:linear-gradient(180deg,#fff6f6,#fdeeee);border-color:#f7d4d4}
@@ -118,9 +119,55 @@ const dev=(()=>{let d=localStorage.qz_dev;if(!d){d=(crypto.randomUUID?crypto.ran
 let code=localStorage.qz_code||'',me=null,content=null,results={},ALL={};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 // a^b or a^(b) -> superscript, digits/digits -> fraction slash; done inside the LTR run so nothing gets reordered
-function sup(t){return t.replace(/\^\(([^)]*)\)/g,'<sup>$1</sup>').replace(/\^(-?\d+|[a-z])/g,'<sup>$1</sup>').replace(/(\d+)\/(\d+)/g,'$1/$2')}
+function sup(t){return t.replace(/\^\(([^)]*)\)/g,'<sup>$1</sup>').replace(/\^(-?[0-9\u0660-\u0669]+|-?[A-Za-z]|-?[\u0621-\u064A])/g,'<sup>$1</sup>').replace(/(\d+)\/(\d+)/g,'$1/$2')}
 // markup: every Latin/digit run (with math signs, brackets, sets) is isolated LTR; Arabic text stays RTL
-function M(s){return esc(s).replace(/(\s*\([^()\u0621-\u064A]*\u060C[^()\u0621-\u064A]*\)|[A-Za-z0-9<>\/ ()=+\-−×÷.⁄,^{}∅∈∉∪∩±√≠≤≥°ΔθβαπσΣ∠⊥∥∼≈→~²`∞_\[\]|]+)/g,m=>{if(!/[0-9A-Za-z]/.test(m))return m;const l=m.match(/^\s*/)[0],r=m.match(/\s*$/)[0],c=m.trim().replace(/\u060C/g,',');return l+'<span class="math'+(c.length<=34?' nw':'')+'">'+sup(c)+'</span>'+r})}
+const QM0='\uE000',QM1='\uE001';
+const QVAR=new Set('سصحدنعمك'.split('')),QMATHWORDS=new Set(['جا','جتا','ظا','ظتا','قا','جذر','لو','دالة']);
+const QOP=new Set('+-−–—×÷*/=<>≤≥^()[]{}±√∛≠≅|∅∈∉∪∩⊂⊆⊄⊇⊃'.split(''));
+const QCTRL=/[\u200e\u200f\u2066-\u2069\u202a-\u202e\u061c]/g;
+const QNUM=/[0-9\u0660-\u0669\u06F0-\u06F9]/,QLAT=/[A-Za-z]/;
+const QAR2=/[\u0621-\u063A\u0641-\u064A]{2,}/g,QARW=/[\u0621-\u064A\u0640]{2,}/g;
+const QEXP=/^(-?[0-9\u0660-\u0669]+|-?[A-Za-z]|-?[\u0621-\u064A])/;
+function M(s){
+  s=String(s).replace(QCTRL,'');
+  const exps=[];let o='',i=0;
+  while(i<s.length){const c=s[i];
+    if(c==='^'&&i+1<s.length){
+      if(s[i+1]==='('){let d=0,j=i+1;for(;j<s.length;j++){if(s[j]==='(')d++;else if(s[j]===')'){d--;if(!d)break;}}
+        if(j<s.length){exps.push(s.slice(i+2,j));o+=QM0+(exps.length-1)+QM1;i=j+1;continue;}}
+      const m=QEXP.exec(s.slice(i+1));
+      if(m){exps.push(m[1]);o+=QM0+(exps.length-1)+QM1;i+=1+m[1].length;continue;}}
+    o+=c;i++;}
+  const cls=t=>{if(t.includes(QM0)||t.includes(QM1))return 'math';
+    const dl=QNUM.test(t)||QLAT.test(t),runs=t.match(QAR2)||[];
+    if(runs.length)return (dl||runs.every(r=>QMATHWORDS.has(r)))?'math':'ar';
+    if(dl)return 'math';for(const ch of t)if(QOP.has(ch))return 'math';
+    if(QVAR.has(t))return 'var';if([',','\u060C','.','\u061B',':'].includes(t))return 'math';return 'ar';};
+  const toks=(o.match(/\s+|\S+/g)||[]).map(t=>[t,/^\s+$/.test(t)?'sp':cls(t)]);
+  let out='';i=0;const n=toks.length;
+  while(i<n){
+    if(toks[i][1]==='math'||toks[i][1]==='var'){
+      let j=i,last=i;
+      while(j<n){const k=toks[j][1];if(k==='math'||k==='var'){last=j;j++;}else if(k==='sp')j++;else break;}
+      const span=toks.slice(i,last+1),chunk=span.map(t=>t[0]).join('');
+      if(span.some(t=>t[1]==='math')){
+        let core=chunk.trim(),trail='',lead='';
+        if(!/[\[\]{}()]/.test(core)){while(core&&'\u060C:\u061B'.includes(core[core.length-1])){trail=core[core.length-1]+trail;core=core.slice(0,-1).replace(/\s+$/,'');}}
+        core=core.replace(/\u060C/g,',');
+        if(!/[\[\]]/.test(core)){
+          while(core.startsWith('(')&&(core.match(/\(/g)||[]).length>(core.match(/\)/g)||[]).length){lead+='(';core=core.slice(1).replace(/^\s+/,'');}
+          while(core.endsWith(')')&&(core.match(/\)/g)||[]).length>(core.match(/\(/g)||[]).length){trail=')'+trail;core=core.slice(0,-1).replace(/\s+$/,'');}}
+        const nw=core.length<=40?' nw':'';
+        if(core.startsWith('=')&&core.length>1){lead+='=';core=core.slice(1).replace(/^\s+/,'');}
+        if(!core){out+=esc(lead+trail);i=last+1;continue;}
+        const body=esc(core).replace(QARW,m=>'<span class="arw">'+m+'</span>');
+        out+=esc(lead)+'<span class="math'+nw+'" dir="ltr">'+body+'</span>'+esc(trail);
+      } else out+=esc(chunk);
+      i=last+1;
+    } else {out+=esc(toks[i][0]);i++;}
+  }
+  return out.replace(/\uE000(\d+)\uE001/g,(_,d)=>'<sup>'+esc(exps[+d])+'</sup>');
+}
 async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code,device:dev},b||{}))});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'err';return j}
 const msg={bad_code:'الكود غلط، راجعه مع المستر',other_device:'الكود ده متفعل على موبايل تاني. كلم المستر عشان يفتحه على موبايلك',bad_device:'حصلت مشكلة في الجهاز',err:'حصلت مشكلة، جرب تاني'};
 const LT=['أ','ب','ج','د'];
